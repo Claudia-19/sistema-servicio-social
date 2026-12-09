@@ -1,5 +1,7 @@
 export const instant = false;
 import { createClient } from "@/lib/supabase/server";
+import { diaCalendarioMexico } from "@/lib/fechas";
+import { resumenHoras } from "@/lib/horas";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import LogoutButton from "@/components/LogoutButton";
@@ -83,7 +85,8 @@ export default async function ConsultasAdministradoraPage() {
         institucion_educativa,
         carrera,
         tipo_proceso,
-        fecha_inicio
+        fecha_inicio,
+        horas_requeridas
       ),
       necesidades (
         id,
@@ -174,35 +177,18 @@ export default async function ConsultasAdministradoraPage() {
               asignacion.id
           ) ?? [];
 
-        const horasRequeridas =
-          Number(
-            asignacion.horas_requeridas ??
-              0
-          );
+        const resumen = resumenHoras(
+          solicitud?.horas_requeridas,
+          registrosAlumno
+        );
 
-        const horasAcumuladas =
-          registrosAlumno.reduce(
-            (total, registro) =>
-              total +
-              Number(
-                registro.horas ?? 0
-              ),
-            0
-          );
-
-        const anio =
+        const diaInicio = diaCalendarioMexico(
           solicitud?.fecha_inicio
-            ? new Date(
-                solicitud.fecha_inicio
-              ).getFullYear()
-            : new Date().getFullYear();
+        );
+        const hoy = diaCalendarioMexico(new Date().toISOString());
 
-        const mes =
-          solicitud?.fecha_inicio
-            ? new Date(
-                solicitud.fecha_inicio
-              ).getMonth() + 1
-            : null;
+        const anio = diaInicio?.anio ?? hoy?.anio ?? new Date().getFullYear();
+        const mes = diaInicio?.mes ?? null;
 
         return {
           id: asignacion.id,
@@ -242,7 +228,7 @@ export default async function ConsultasAdministradoraPage() {
             null,
 
           total_horas:
-            horasRequeridas,
+            resumen.acumuladas,
 
           tipo_proceso:
             solicitud?.tipo_proceso ??
@@ -269,10 +255,10 @@ export default async function ConsultasAdministradoraPage() {
             null,
 
           horas_requeridas:
-            horasRequeridas,
+            resumen.requeridas,
 
           horas_acumuladas:
-            horasAcumuladas,
+            resumen.acumuladas,
         };
       }
     );

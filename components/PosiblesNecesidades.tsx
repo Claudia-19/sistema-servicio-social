@@ -40,8 +40,6 @@ export default function PosiblesNecesidades({
   solicitudId,
   carreraAlumno,
   necesidades,
-  nombreAlumno = "",
-  tipoProceso = "",
 }: PosiblesNecesidadesProps) {
   const router = useRouter();
   const supabase = createClient();
@@ -129,8 +127,8 @@ export default function PosiblesNecesidades({
 
         const carreraNecesidad = catalogo.find(
           (carrera) =>
-            normalizar(carrera.nombre) ===
-            normalizar(nombreCarreraNecesidad)
+            limpiarNombreCarrera(carrera.nombre) ===
+            limpiarNombreCarrera(nombreCarreraNecesidad)
         );
 
         if (!familiaAlumno || !carreraNecesidad) {
@@ -142,9 +140,13 @@ export default function PosiblesNecesidades({
           carreraNecesidad.familia_id === familiaAlumno;
       });
 
-      // Se muestran todas las vacantes disponibles.
-      // La compatibilidad solamente sirve como referencia.
-      setNecesidadesDisponibles(necesidades);
+      setNecesidadesDisponibles(
+        necesidades.filter(
+          (necesidad) =>
+            necesidad.vacantes_disponibles > 0 &&
+            nuevasCompatibilidades[necesidad.id] === true
+        )
+      );
       setCompatibilidades(nuevasCompatibilidades);
       setCargandoCompatibilidad(false);
     };
@@ -207,28 +209,14 @@ export default function PosiblesNecesidades({
       return;
     }
 
-    console.log("Propuesta creada:", propuestaId);
+    const asignacionId = Number(propuestaId);
 
-    // =========================================================
-    // OBTENER INFORMACIÓN DEL ÁREA PROPUESTA
-    // =========================================================
-
-    let areaPropuesta = otraVacanteSeleccionada
-      ? otraVacante.trim()
-      : "Área no especificada";
-
-    if (seleccionada) {
-      const necesidadSeleccionada = necesidadesDisponibles.find(
-        (necesidad) => necesidad.id === seleccionada
+    if (!Number.isInteger(asignacionId) || asignacionId <= 0) {
+      setError(
+        "La propuesta fue creada correctamente, pero no se pudo enviar el aviso a la Administradora."
       );
-
-      if (necesidadSeleccionada) {
-        const area = Array.isArray(necesidadSeleccionada.areas)
-          ? necesidadSeleccionada.areas[0]?.nombre
-          : necesidadSeleccionada.areas?.nombre;
-
-        areaPropuesta = area || "Área no especificada";
-      }
+      setLoading(false);
+      return;
     }
 
     // =========================================================
@@ -243,10 +231,7 @@ export default function PosiblesNecesidades({
         },
         body: JSON.stringify({
           tipo: "propuesta",
-          nombreAlumno,
-          carrera: carreraAlumno,
-          tipoProceso,
-          area: areaPropuesta,
+          asignacionId,
         }),
       });
 
@@ -330,12 +315,15 @@ export default function PosiblesNecesidades({
     return (
       <div className="rounded-xl border border-yellow-200 bg-yellow-50 p-6">
         <h3 className="font-semibold text-yellow-900">
-          No hay vacantes disponibles
+          {necesidades.length > 0
+            ? "No hay vacantes recomendadas"
+            : "No hay vacantes disponibles"}
         </h3>
 
         <p className="mt-2 text-sm text-yellow-800">
-          Actualmente no existen vacantes disponibles para realizar
-          una propuesta de asignación.
+          {necesidades.length > 0
+            ? "No hay vacantes con cupo cuya carrera pertenezca a la misma familia que la del estudiante. Puede registrar una alternativa manual."
+            : "Actualmente no existen vacantes disponibles para realizar una propuesta de asignación."}
         </p>
 
         <p className="mt-2 text-sm text-yellow-800">
@@ -411,7 +399,7 @@ export default function PosiblesNecesidades({
         </h3>
 
         <p className="mt-1 text-sm text-gray-600">
-          Selecciona una de las vacantes disponibles para proponer
+          Selecciona una vacante recomendada para proponer
           la asignación.
         </p>
 
@@ -423,8 +411,9 @@ export default function PosiblesNecesidades({
         </p>
 
         <p className="mt-2 text-xs text-gray-500">
-          Se muestran todas las vacantes disponibles. La compatibilidad
-          se presenta únicamente como referencia y no limita la selección.
+          Solo se recomiendan vacantes con cupo cuya carrera pertenece
+          a la misma familia que la del estudiante. Si ninguna aplica,
+          use Otra vacante.
         </p>
       </div>
 

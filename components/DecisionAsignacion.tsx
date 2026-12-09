@@ -13,7 +13,7 @@ interface DecisionAsignacionProps {
 
 interface CambioHistorial {
   id: number;
-  necesidad_anterior_id: number;
+  necesidad_anterior_id: number | null;
   necesidad_nueva_id: number;
   cambiado_por: string;
   fecha_cambio: string;
@@ -43,8 +43,6 @@ interface CambioHistorial {
 
 export default function DecisionAsignacion({
   asignacionId,
-  correo,
-  nombre,
   area,
 }: DecisionAsignacionProps) {
   const supabase = createClient();
@@ -134,16 +132,14 @@ export default function DecisionAsignacion({
       return;
     }
 
-    // Enviar correo con el área final
     const respuesta = await fetch("/api/enviar-correo", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        correo,
-        nombre,
-        area: areaActual,
+        tipo: "autorizacion",
+        asignacionId,
       }),
     });
 
@@ -211,9 +207,9 @@ export default function DecisionAsignacion({
 
           <div className="space-y-3">
             {historial.map((cambio, index) => {
-              const areaAnterior = obtenerNombreAreaHistorial(
-                cambio.necesidad_anterior
-              );
+              const areaAnterior = cambio.necesidad_anterior_id
+                ? obtenerNombreAreaHistorial(cambio.necesidad_anterior)
+                : "Otra vacante";
 
               const areaNueva = obtenerNombreAreaHistorial(
                 cambio.necesidad_nueva

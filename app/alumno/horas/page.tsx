@@ -3,6 +3,8 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import LogoutButton from "@/components/LogoutButton";
 import HeaderInstitucional from "@/components/HeaderInstitucional";
+import { formatearFechaMexico } from "@/lib/fechas";
+import { anchoAvance, resumenHoras, textoPorcentaje } from "@/lib/horas";
 
 export const instant = false;
 
@@ -44,10 +46,11 @@ export default async function ControlHorasAlumnoPage() {
       carrera,
       institucion_educativa,
       tipo_proceso,
-      estado
+      estado,
+      horas_requeridas
     `)
     .eq("usuario_id", user.id)
-    .order("fecha_solicitud", { ascending: false })
+    .order("id", { ascending: false })
     .limit(1)
     .maybeSingle();
 
@@ -210,29 +213,16 @@ export default async function ControlHorasAlumnoPage() {
   // 8. CÁLCULOS
   // =========================================================
 
-  const horasAcumuladas = (registrosHoras ?? []).reduce(
-    (total, registro) => total + Number(registro.horas ?? 0),
-    0
+  const resumen = resumenHoras(
+    solicitud.horas_requeridas,
+    registrosHoras ?? []
   );
 
-  const horasRequeridas =
-    asignacion.horas_requeridas !== null
-      ? Number(asignacion.horas_requeridas)
-      : null;
-
-  const horasRestantes =
-    horasRequeridas !== null
-      ? Math.max(horasRequeridas - horasAcumuladas, 0)
-      : null;
-
-  const porcentajeProgreso =
-    horasRequeridas !== null && horasRequeridas > 0
-      ? Math.min((horasAcumuladas / horasRequeridas) * 100, 100)
-      : 0;
-
-  const horasCompletadas =
-    horasRequeridas !== null &&
-    horasAcumuladas >= horasRequeridas;
+  const horasAcumuladas = resumen.acumuladas;
+  const horasRequeridas = resumen.requeridas;
+  const horasRestantes = resumen.pendientes;
+  const porcentajeProgreso = resumen.porcentaje;
+  const horasCompletadas = resumen.completadas;
 
   // =========================================================
   // 9. MESES
@@ -258,30 +248,24 @@ export default async function ControlHorasAlumnoPage() {
   // 10. FECHA
   // =========================================================
 
-  const formatearFecha = (fecha: string | null) => {
-    if (!fecha) {
-      return "No registrada";
-    }
-
-    return new Date(fecha).toLocaleDateString("es-MX", {
-      day: "2-digit",
-      month: "long",
-      year: "numeric",
-    });
-  };
+  const formatearFecha = (fecha: string | null) =>
+    formatearFechaMexico(fecha, "No registrada", "long");
 
   // =========================================================
   // 11. ESTADO DE HORAS
   // =========================================================
 
   const obtenerEstadoHoras = () => {
+    if (resumen.faltaInformacion) {
+      return "Falta información";
+    }
+
     if (horasCompletadas) {
       return "Completadas";
     }
 
     if (
-      horasRequeridas !== null &&
-      horasRequeridas > 0 &&
+      porcentajeProgreso !== null &&
       porcentajeProgreso >= 80
     ) {
       return "Próximo a finalizar";
@@ -478,7 +462,9 @@ export default async function ControlHorasAlumnoPage() {
                   ? "border-green-200 bg-green-100 text-green-800"
                   : estadoHoras === "Próximo a finalizar"
                     ? "border-yellow-200 bg-yellow-100 text-yellow-800"
-                    : "border-blue-200 bg-blue-100 text-blue-800"
+                    : estadoHoras === "Falta información"
+                      ? "border-gray-200 bg-gray-100 text-gray-700"
+                      : "border-blue-200 bg-blue-100 text-blue-800"
               }`}
             >
               {estadoHoras}
@@ -497,7 +483,7 @@ export default async function ControlHorasAlumnoPage() {
               <p className="mt-2 text-2xl font-bold text-[#621132]">
                 {horasRequeridas !== null
                   ? `${horasRequeridas} h`
-                  : "No definidas"}
+                  : "Falta información"}
               </p>
             </div>
 
@@ -519,14 +505,14 @@ export default async function ControlHorasAlumnoPage() {
               <p className="mt-2 text-2xl font-bold text-[#621132]">
                 {horasRestantes !== null
                   ? `${horasRestantes} h`
-                  : "No definidas"}
+                  : "Falta información"}
               </p>
             </div>
 
           </div>
 
           {/* PROGRESO */}
-          {horasRequeridas !== null && horasRequeridas > 0 && (
+          {porcentajeProgreso !== null && (
             <div className="mt-8">
 
               <div className="mb-2 flex items-center justify-between">
@@ -535,7 +521,7 @@ export default async function ControlHorasAlumnoPage() {
                 </p>
 
                 <p className="text-sm font-semibold text-[#621132]">
-                  {porcentajeProgreso.toFixed(1)}%
+                  {textoPorcentaje(porcentajeProgreso)}
                 </p>
               </div>
 
@@ -547,7 +533,7 @@ export default async function ControlHorasAlumnoPage() {
                       : "bg-[#9D2449]"
                   }`}
                   style={{
-                    width: `${porcentajeProgreso}%`,
+                    width: `${anchoAvance(porcentajeProgreso)}%`,
                   }}
                 />
               </div>

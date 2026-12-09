@@ -9,6 +9,12 @@ import ActivarAlumno from "./acciones/ActivarAlumno";
 import RegistrarHoras from "./acciones/RegistrarHoras";
 import FinalizarAlumno from "./acciones/FinalizarAlumno";
 import DarBajaAlumno from "./acciones/DarBajaAlumno";
+import {
+  estadoExpediente,
+  situacionEstudiante,
+} from "@/lib/expediente";
+import { formatearFechaMexico } from "@/lib/fechas";
+import { anchoAvance, resumenHoras, textoPorcentaje } from "@/lib/horas";
 
 type PageProps = {
   params: Promise<{ id: string }>;
@@ -131,7 +137,8 @@ export default async function SeguimientoAlumnoPage({
       tipo_proceso,
       fecha_inicio,
       horario_propuesto,
-      informacion_adicional
+      informacion_adicional,
+      horas_requeridas
     `)
     .eq("id", asignacion.solicitud_id)
     .maybeSingle();
@@ -197,37 +204,16 @@ export default async function SeguimientoAlumnoPage({
     .order("anio", { ascending: false })
     .order("mes", { ascending: false });
 
-  const horasAcumuladas = (registrosHoras ?? []).reduce(
-    (total, registro) =>
-      total + Number(registro.horas ?? 0),
-    0
+  const resumen = resumenHoras(
+    solicitud?.horas_requeridas,
+    registrosHoras ?? []
   );
 
-  // =========================================================
-  // 7. PROGRESO
-  // =========================================================
-
-  const horasRequeridas =
-    asignacion.horas_requeridas !== null
-      ? Number(asignacion.horas_requeridas)
-      : null;
-
-  const horasRestantes =
-    horasRequeridas !== null
-      ? Math.max(horasRequeridas - horasAcumuladas, 0)
-      : null;
-
-  const porcentajeProgreso =
-    horasRequeridas !== null && horasRequeridas > 0
-      ? Math.min(
-          (horasAcumuladas / horasRequeridas) * 100,
-          100
-        )
-      : 0;
-
-  const horasCompletadas =
-    horasRequeridas !== null &&
-    horasAcumuladas >= horasRequeridas;
+  const horasAcumuladas = resumen.acumuladas;
+  const horasRequeridas = resumen.requeridas;
+  const horasRestantes = resumen.pendientes;
+  const porcentajeProgreso = resumen.porcentaje;
+  const horasCompletadas = resumen.completadas;
 
   // =========================================================
   // 8. MESES
@@ -253,15 +239,8 @@ export default async function SeguimientoAlumnoPage({
   // 9. FORMATEAR FECHAS
   // =========================================================
 
-  const formatearFecha = (fecha: string | null) => {
-    if (!fecha) return "No registrada";
-
-    return new Date(fecha).toLocaleDateString("es-MX", {
-      day: "2-digit",
-      month: "2-digit",
-      year: "numeric",
-    });
-  };
+  const formatearFecha = (fecha: string | null) =>
+    formatearFechaMexico(fecha);
 
   // =========================================================
   // 10. INTERFAZ
@@ -429,6 +408,15 @@ export default async function SeguimientoAlumnoPage({
               >
                 {asignacion.estado_prestacion}
               </span>
+
+              {estadoExpediente(asignacion.estado_prestacion) && (
+                <p className="mt-3 text-sm text-gray-600">
+                  Estudiante:{" "}
+                  {situacionEstudiante(asignacion.estado_prestacion)}
+                  . Expediente{" "}
+                  {estadoExpediente(asignacion.estado_prestacion)}.
+                </p>
+              )}
 
               <div className="mt-5 space-y-4">
 
@@ -617,7 +605,7 @@ export default async function SeguimientoAlumnoPage({
                   <p className="text-xl font-bold text-[#621132]">
                     {horasRequeridas !== null
                       ? `${horasRequeridas} h`
-                      : "No definidas"}
+                      : "Falta información"}
                   </p>
                 </div>
 
@@ -639,7 +627,7 @@ export default async function SeguimientoAlumnoPage({
                   <p className="text-xl font-bold text-[#621132]">
                     {horasRestantes !== null
                       ? `${horasRestantes} h`
-                      : "No definidas"}
+                      : "Falta información"}
                   </p>
                 </div>
 
@@ -665,7 +653,7 @@ export default async function SeguimientoAlumnoPage({
                     </p>
 
                     <p className="text-sm font-semibold text-[#621132]">
-                      {porcentajeProgreso.toFixed(1)}%
+                      {textoPorcentaje(porcentajeProgreso)}
                     </p>
 
                   </div>
@@ -679,7 +667,7 @@ export default async function SeguimientoAlumnoPage({
                           : "bg-[#9D2449]"
                       }`}
                       style={{
-                        width: `${porcentajeProgreso}%`,
+                        width: `${anchoAvance(porcentajeProgreso)}%`,
                       }}
                     />
 
@@ -709,6 +697,8 @@ export default async function SeguimientoAlumnoPage({
                           <FinalizarAlumno
                             asignacionId={asignacion.id}
                             nombreAlumno={nombreCompleto}
+                            fechaActivacion={asignacion.fecha_activacion}
+                            resumen={resumen}
                           />
                         </div>
                       )}

@@ -1,8 +1,10 @@
 export const instant = false;
 import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 
 export default async function DashboardPage() {
+  await connection();
   const supabase = await createClient();
 
   const {

@@ -110,6 +110,8 @@ export async function POST(request: Request) {
     }
   }
 
+  fila.fecha_solicitud = null;
+
   const { error: errorInsert } = await supabase.from("solicitudes").insert(fila);
   if (errorInsert) {
     console.error(errorInsert);

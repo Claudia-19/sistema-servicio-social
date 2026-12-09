@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import LogoutButton from "@/components/LogoutButton";
 import HeaderInstitucional from "@/components/HeaderInstitucional";
+import { cargarAlertasCaptura } from "@/lib/alertas-captura";
 
 export default async function RHPage() {
   const supabase = await createClient();
@@ -57,7 +58,9 @@ export default async function RHPage() {
       `)
       .order("fecha_solicitud", {
         ascending: false,
-      });
+        nullsFirst: false,
+      })
+      .order("id", { ascending: false });
 
   // =========================================================
   // OBTENER ASIGNACIONES
@@ -168,6 +171,8 @@ export default async function RHPage() {
         "estado_prestacion",
         "Activa"
       );
+
+  const alertasCaptura = await cargarAlertasCaptura(supabase);
 
   // =========================================================
   // RENDER
@@ -365,6 +370,65 @@ export default async function RHPage() {
 
             </div>
 
+            <div className="mb-6 rounded-xl border border-[#D4C29C] bg-white shadow-sm">
+              <div className="border-b border-[#D4C29C] px-6 py-5">
+                <h3 className="font-semibold text-[#621132]">
+                  Captura de horas pendiente
+                </h3>
+
+                <p className="mt-1 text-sm text-gray-500">
+                  Estudiantes que debían tener registro del mes revisado y todavía no tienen horas capturadas.
+                </p>
+              </div>
+
+              {alertasCaptura.length === 0 ? (
+                <div className="p-6">
+                  <p className="text-sm text-gray-500">
+                    No hay capturas pendientes del periodo revisado.
+                  </p>
+                </div>
+              ) : (
+                <div className="divide-y divide-gray-100">
+                  {alertasCaptura.map((alerta) => (
+                    <div
+                      key={`${alerta.asignacionId}-${alerta.anio}-${alerta.mes}`}
+                      className="flex flex-col gap-4 p-6 transition hover:bg-[#D4C29C]/10 md:flex-row md:items-center md:justify-between"
+                    >
+                      <div className="min-w-0">
+                        <h4 className="text-lg font-semibold text-[#621132]">
+                          {alerta.nombre}
+                        </h4>
+
+                        <p className="mt-1 text-sm text-gray-500">
+                          Matrícula: {alerta.matricula || "No registrada"}
+                        </p>
+
+                        <p className="mt-1 text-sm text-gray-600">
+                          <span className="font-medium">Secretaría:</span>{" "}
+                          {alerta.secretaria}
+                        </p>
+
+                        <p className="mt-2 text-sm font-medium text-[#9D2449]">
+                          {alerta.nombreMes} {alerta.anio}
+                        </p>
+                      </div>
+
+                      <Link
+                        href={
+                          alerta.activa
+                            ? `/rh/alumnos-activos?mes=${alerta.mes}&anio=${alerta.anio}`
+                            : `/rh/alumnos-activos/${alerta.asignacionId}`
+                        }
+                        className="rounded-lg bg-[#621132] px-4 py-2 text-center text-sm font-medium text-white transition hover:bg-[#9D2449]"
+                      >
+                        {alerta.activa ? "Registrar" : "Consultar"}
+                      </Link>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
             {/* =================================================
                 LISTA DE SOLICITUDES
             ================================================== */}
@@ -491,6 +555,12 @@ export default async function RHPage() {
                           {/* ESTADO */}
 
                           <div className="flex shrink-0 items-center gap-4">
+
+                            {!solicitud.fecha_solicitud && (
+                              <span className="rounded-full border border-yellow-200 bg-yellow-50 px-4 py-2 text-sm font-medium text-yellow-800">
+                                Pendiente de formalización
+                              </span>
+                            )}
 
                             <span
                               className={`rounded-full border px-4 py-2 text-sm font-medium ${

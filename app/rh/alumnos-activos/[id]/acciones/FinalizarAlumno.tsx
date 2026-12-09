@@ -3,21 +3,27 @@
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { useRouter } from "next/navigation";
+import { validarTerminacion, type ResumenHoras } from "@/lib/horas";
 
 type FinalizarAlumnoProps = {
   asignacionId: number;
   nombreAlumno: string;
+  fechaActivacion?: string | null;
+  resumen: ResumenHoras;
 };
 
 export default function FinalizarAlumno({
   asignacionId,
   nombreAlumno,
+  fechaActivacion,
+  resumen,
 }: FinalizarAlumnoProps) {
   const router = useRouter();
 
   const [modalAbierto, setModalAbierto] = useState(false);
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState("");
+  const [fechaRecepcion, setFechaRecepcion] = useState("");
 
   const abrirModal = () => {
     setError("");
@@ -31,15 +37,27 @@ export default function FinalizarAlumno({
   };
 
   const finalizarAlumno = async () => {
+    const validacion = validarTerminacion({
+      fechaActivacion,
+      fechaRecepcion,
+      resumen,
+    });
+
+    if (validacion) {
+      setError(validacion);
+      return;
+    }
+
     setCargando(true);
     setError("");
 
     const supabase = createClient();
 
     const { error } = await supabase.rpc(
-      "finalizar_asignacion",
+      "registrar_carta_terminacion",
       {
         p_asignacion_id: asignacionId,
+        p_fecha: fechaRecepcion,
       }
     );
 
@@ -119,14 +137,35 @@ export default function FinalizarAlumno({
                 </p>
               </div>
 
+              <label className="mt-4 block text-sm font-medium text-gray-700">
+                Fecha de recepción de la carta de terminación
+                <input
+                  type="date"
+                  value={fechaRecepcion}
+                  onChange={(event) => setFechaRecepcion(event.target.value)}
+                  required
+                  className="mt-2 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none focus:border-[#9D2449]"
+                />
+              </label>
+
               <div className="mt-4 rounded-lg border border-blue-200 bg-blue-50 p-4">
                 <p className="text-sm leading-5 text-blue-700">
                   Al finalizar, el alumno cambiará a estado
-                  <strong> Finalizada</strong>, se registrará la fecha
-                  de término y dejará de aparecer en la lista de
+                  <strong> Finalizada</strong>, la fecha de recepción
+                  quedará como fecha de término y el expediente se
+                  cerrará. Dejará de aparecer en la lista de
                   estudiantes activos.
                 </p>
               </div>
+
+              {error && (
+                <div className="mt-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+                  <p className="font-medium">
+                    No se pudo finalizar al alumno.
+                  </p>
+                  <p className="mt-1">{error}</p>
+                </div>
+              )}
 
             </div>
 

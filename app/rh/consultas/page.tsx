@@ -1,6 +1,8 @@
 ﻿export const instant = false;
 
 import { createClient } from "@/lib/supabase/server";
+import { diaCalendarioMexico } from "@/lib/fechas";
+import { resumenHoras } from "@/lib/horas";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import LogoutButton from "@/components/LogoutButton";
@@ -147,7 +149,8 @@ export default async function ConsultasRHPage() {
             institucion_educativa,
             carrera,
             tipo_proceso,
-            fecha_inicio
+            fecha_inicio,
+            horas_requeridas
           `)
           .in("id", solicitudIds)
       : {
@@ -221,6 +224,7 @@ export default async function ConsultasRHPage() {
       ? await supabase
           .from("registro_horas")
           .select(`
+            id,
             asignacion_id,
             anio,
             mes,
@@ -272,30 +276,23 @@ export default async function ConsultasRHPage() {
               asignacion.id
           );
 
-        const horasAcumuladas =
-          registrosAlumno.reduce(
-            (total, registro) =>
-              total +
-              Number(registro.horas ?? 0),
-            0
-          );
+        const resumen = resumenHoras(
+          solicitud.horas_requeridas,
+          registrosAlumno
+        );
 
         const fechaReferencia =
           asignacion.fecha_activacion ??
           solicitud.fecha_inicio;
 
-        let anio = new Date().getFullYear();
+        const hoy = diaCalendarioMexico(new Date().toISOString());
+        let anio = hoy?.anio ?? new Date().getFullYear();
         let mes: number | null = null;
 
-        if (fechaReferencia) {
-          const fecha = new Date(
-            fechaReferencia
-          );
-
-          if (!isNaN(fecha.getTime())) {
-            anio = fecha.getFullYear();
-            mes = fecha.getMonth() + 1;
-          }
+        const diaReferencia = diaCalendarioMexico(fechaReferencia);
+        if (diaReferencia) {
+          anio = diaReferencia.anio;
+          mes = diaReferencia.mes;
         }
 
         const registro: RegistroConsulta = {
@@ -329,7 +326,7 @@ export default async function ConsultasRHPage() {
             asignacion.fecha_termino,
 
           total_horas:
-            horasAcumuladas,
+            resumen.acumuladas,
 
           tipo_proceso:
             solicitud.tipo_proceso,
@@ -350,10 +347,10 @@ export default async function ConsultasRHPage() {
             asignacion.folio_acta_baja,
 
           horas_requeridas:
-            asignacion.horas_requeridas,
+            resumen.requeridas,
 
           horas_acumuladas:
-            horasAcumuladas,
+            resumen.acumuladas,
         };
 
         return registro;

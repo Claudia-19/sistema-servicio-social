@@ -3,6 +3,8 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import LogoutButton from "@/components/LogoutButton";
 import HeaderInstitucional from "@/components/HeaderInstitucional";
+import { formatearFechaMexico } from "@/lib/fechas";
+import { anchoAvance, resumenHoras, textoPorcentaje } from "@/lib/horas";
 
 export const instant = false;
 
@@ -46,7 +48,8 @@ export default async function AlumnosActivosAdministradoraPage() {
         matricula,
         institucion_educativa,
         carrera,
-        tipo_proceso
+        tipo_proceso,
+        horas_requeridas
       ),
       necesidades (
         id,
@@ -97,28 +100,10 @@ export default async function AlumnosActivosAdministradoraPage() {
           (registro) => registro.asignacion_id === asignacion.id
         ) ?? [];
 
-      const horasAcumuladas = registrosAlumno.reduce(
-        (total, registro) =>
-          total + Number(registro.horas ?? 0),
-        0
+      const resumen = resumenHoras(
+        solicitud?.horas_requeridas,
+        registrosAlumno
       );
-
-      const horasRequeridas = Number(
-        asignacion.horas_requeridas ?? 0
-      );
-
-      const horasRestantes = Math.max(
-        horasRequeridas - horasAcumuladas,
-        0
-      );
-
-      const porcentaje =
-        horasRequeridas > 0
-          ? Math.min(
-              (horasAcumuladas / horasRequeridas) * 100,
-              100
-            )
-          : 0;
 
       return {
         asignacionId: asignacion.id,
@@ -135,10 +120,10 @@ export default async function AlumnosActivosAdministradoraPage() {
         jefeInmediato:
           necesidad?.jefe_inmediato ?? "Sin jefe inmediato",
         fechaActivacion: asignacion.fecha_activacion,
-        horasRequeridas,
-        horasAcumuladas,
-        horasRestantes,
-        porcentaje,
+        horasRequeridas: resumen.requeridas,
+        horasAcumuladas: resumen.acumuladas,
+        horasRestantes: resumen.pendientes,
+        porcentaje: resumen.porcentaje,
         registros: registrosAlumno,
       };
     }) ?? [];
@@ -288,30 +273,37 @@ export default async function AlumnosActivosAdministradoraPage() {
 
                       <td className="px-6 py-4 text-gray-700">
                         {alumno.fechaActivacion
-                          ? new Date(
-                              alumno.fechaActivacion
-                            ).toLocaleDateString("es-MX")
+                          ? formatearFechaMexico(alumno.fechaActivacion, "Sin fecha")
                           : "Sin fecha"}
                       </td>
 
                       <td className="px-6 py-4">
-                        <div className="text-gray-700">
-                          {alumno.horasAcumuladas} /{" "}
-                          {alumno.horasRequeridas} h
-                        </div>
+                        {alumno.porcentaje === null ? (
+                          <p className="text-sm text-gray-500">
+                            Falta información
+                          </p>
+                        ) : (
+                          <>
+                            <div className="text-gray-700">
+                              {alumno.horasAcumuladas} /{" "}
+                              {alumno.horasRequeridas} h
+                            </div>
 
-                        <div className="mt-1 text-xs text-gray-500">
-                          Restantes: {alumno.horasRestantes} h
-                        </div>
+                            <div className="mt-1 text-xs text-gray-500">
+                              Restantes: {alumno.horasRestantes} h ·{" "}
+                              {textoPorcentaje(alumno.porcentaje, 0)}
+                            </div>
 
-                        <div className="mt-2 h-2 w-32 overflow-hidden rounded-full bg-gray-200">
-                          <div
-                            className="h-full bg-[#9D2449]"
-                            style={{
-                              width: `${alumno.porcentaje}%`,
-                            }}
-                          />
-                        </div>
+                            <div className="mt-2 h-2 w-32 overflow-hidden rounded-full bg-gray-200">
+                              <div
+                                className="h-full bg-[#9D2449]"
+                                style={{
+                                  width: `${anchoAvance(alumno.porcentaje)}%`,
+                                }}
+                              />
+                            </div>
+                          </>
+                        )}
                       </td>
                     </tr>
                   ))}

@@ -26,7 +26,7 @@ export default async function CartaConfidencialidadPage() {
       tipo_proceso
     `)
     .eq("usuario_id", user.id)
-    .order("fecha_solicitud", { ascending: false })
+    .order("id", { ascending: false })
     .limit(1)
     .maybeSingle();
 

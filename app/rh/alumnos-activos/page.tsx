@@ -6,6 +6,8 @@ import Link from "next/link";
 import LogoutButton from "@/components/LogoutButton";
 import HeaderInstitucional from "@/components/HeaderInstitucional";
 import CapturaHoras from "./CapturaHoras2";
+import { partesMexico } from "@/lib/fechas";
+import { resumenHoras } from "@/lib/horas";
 
 type PageProps = {
   searchParams: Promise<{
@@ -38,7 +40,7 @@ type Alumno = {
   horasRequeridas: number | null;
   horasAcumuladas: number;
   horasRestantes: number | null;
-  porcentaje: number;
+  porcentaje: number | null;
   horasDelMes: number | null;
   estadoHoras: string;
   registros: RegistroHora[];
@@ -84,14 +86,14 @@ export default async function AlumnosActivosPage({
   const secretariaSeleccionada =
     filtros.secretaria || "Todas";
 
-  const fechaActual = new Date();
+  const hoyMexico = partesMexico();
 
   const mesSeleccionado = Number(
-    filtros.mes || fechaActual.getMonth() + 1
+    filtros.mes || hoyMexico.mes
   );
 
   const anioSeleccionado = Number(
-    filtros.anio || fechaActual.getFullYear()
+    filtros.anio || hoyMexico.anio
   );
 
   // =========================================================
@@ -143,7 +145,8 @@ export default async function AlumnosActivosPage({
   carrera,
   matricula,
   tipo_proceso,
-  fecha_inicio
+  fecha_inicio,
+  horas_requeridas
 `)
           .in("id", solicitudIds)
       : { data: [], error: null };
@@ -226,7 +229,11 @@ export default async function AlumnosActivosPage({
             asignacionIds
           )
       : { data: [], error: null };
-
+console.log("DIAGNÓSTICO REGISTRO HORAS:", {
+  userId: user.id,
+  rolId: usuario.rol_id,
+  error: errorHoras,
+});
   // =========================================================
   // CONSTRUIR ALUMNOS
   // =========================================================
@@ -271,15 +278,10 @@ export default async function AlumnosActivosPage({
           // HORAS ACUMULADAS
           // ===================================================
 
-          const horasAcumuladas =
-            registrosAlumno.reduce(
-              (total, registro) =>
-                total +
-                Number(
-                  registro.horas ?? 0
-                ),
-              0
-            );
+          const resumen = resumenHoras(
+            solicitud.horas_requeridas,
+            registrosAlumno
+          );
 
           // ===================================================
           // HORAS DEL MES SELECCIONADO
@@ -302,70 +304,21 @@ export default async function AlumnosActivosPage({
               : null;
 
           // ===================================================
-          // HORAS REQUERIDAS
-          // ===================================================
-
-          const horasRequeridas =
-            asignacion.horas_requeridas !==
-            null
-              ? Number(
-                  asignacion.horas_requeridas
-                )
-              : null;
-
-          // ===================================================
-          // HORAS RESTANTES
-          // ===================================================
-
-          const horasRestantes =
-            horasRequeridas !== null
-              ? Math.max(
-                  horasRequeridas -
-                    horasAcumuladas,
-                  0
-                )
-              : null;
-
-          // ===================================================
-          // PORCENTAJE
-          // ===================================================
-
-          const porcentaje =
-            horasRequeridas !== null &&
-            horasRequeridas > 0
-              ? Math.min(
-                  (horasAcumuladas /
-                    horasRequeridas) *
-                    100,
-                  100
-                )
-              : 0;
-
-          // ===================================================
           // ESTADO DE HORAS
           // ===================================================
 
-          let estadoHoras =
-            "Sin definir";
+          let estadoHoras = "Falta información";
 
-          if (
-            horasRequeridas !== null
-          ) {
-            if (
-              horasAcumuladas >=
-              horasRequeridas
-            ) {
-              estadoHoras =
-                "Completadas";
+          if (!resumen.faltaInformacion) {
+            if (resumen.completadas) {
+              estadoHoras = "Completadas";
             } else if (
-              horasRestantes !== null &&
-              horasRestantes <= 40
+              resumen.pendientes !== null &&
+              resumen.pendientes <= 40
             ) {
-              estadoHoras =
-                "Próximo a finalizar";
+              estadoHoras = "Próximo a finalizar";
             } else {
-              estadoHoras =
-                "En proceso";
+              estadoHoras = "En proceso";
             }
           }
 
@@ -403,13 +356,13 @@ export default async function AlumnosActivosPage({
             fechaActivacion:
               asignacion.fecha_activacion,
 
-            horasRequeridas,
+            horasRequeridas: resumen.requeridas,
 
-            horasAcumuladas,
+            horasAcumuladas: resumen.acumuladas,
 
-            horasRestantes,
+            horasRestantes: resumen.pendientes,
 
-            porcentaje,
+            porcentaje: resumen.porcentaje,
 
             horasDelMes,
 

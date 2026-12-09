@@ -586,6 +586,7 @@ export default async function ImprimirSolicitudRHPage({
               </td>
 
               <td className="border border-black px-2 py-[3px]">
+                {solicitud.nombre_papa || ""}
               </td>
             </tr>
 
@@ -595,6 +596,7 @@ export default async function ImprimirSolicitudRHPage({
               </td>
 
               <td className="border border-black">
+                {solicitud.telefono_papa || ""}
               </td>
             </tr>
 
@@ -604,6 +606,7 @@ export default async function ImprimirSolicitudRHPage({
               </td>
 
               <td className="border border-black">
+                {solicitud.nombre_mama || ""}
               </td>
             </tr>
 
@@ -613,6 +616,7 @@ export default async function ImprimirSolicitudRHPage({
               </td>
 
               <td className="border border-black">
+                {solicitud.telefono_mama || ""}
               </td>
             </tr>
 
@@ -622,6 +626,7 @@ export default async function ImprimirSolicitudRHPage({
               </td>
 
               <td className="border border-black">
+                {solicitud.nombre_tutor || ""}
               </td>
             </tr>
           </tbody>

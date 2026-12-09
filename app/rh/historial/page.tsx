@@ -1,6 +1,12 @@
 ﻿export const instant = false;
 
 import { createClient } from "@/lib/supabase/server";
+import {
+  estadoExpediente,
+  situacionEstudiante,
+} from "@/lib/expediente";
+import { diaCalendarioMexico, formatearFechaMexico } from "@/lib/fechas";
+import { resumenHoras, textoPorcentaje } from "@/lib/horas";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import LogoutButton from "@/components/LogoutButton";
@@ -39,6 +45,8 @@ type HistorialAlumno = {
   folioActaBaja: string | null;
   horasRequeridas: number | null;
   horasAcumuladas: number;
+  horasPendientes: number | null;
+  porcentaje: number | null;
 };
 
 export default async function HistorialPrestadoresPage({
@@ -139,7 +147,8 @@ export default async function HistorialPrestadoresPage({
             matricula,
             institucion_educativa,
             carrera,
-            tipo_proceso
+            tipo_proceso,
+            horas_requeridas
           `)
           .in("id", solicitudIds)
       : { data: [], error: null };
@@ -225,6 +234,7 @@ export default async function HistorialPrestadoresPage({
       ? await supabase
           .from("registro_horas")
           .select(`
+            id,
             asignacion_id,
             anio,
             mes,
@@ -271,12 +281,10 @@ export default async function HistorialPrestadoresPage({
           registro.asignacion_id === asignacion.id
       );
 
-      const horasAcumuladas =
-        registrosAlumno.reduce(
-          (total, registro) =>
-            total + Number(registro.horas ?? 0),
-          0
-        );
+      const resumen = resumenHoras(
+        solicitud.horas_requeridas,
+        registrosAlumno
+      );
 
       return {
         asignacionId: asignacion.id,
@@ -304,11 +312,10 @@ export default async function HistorialPrestadoresPage({
           asignacion.motivo_baja,
         folioActaBaja:
           asignacion.folio_acta_baja,
-        horasRequeridas:
-          asignacion.horas_requeridas !== null
-            ? Number(asignacion.horas_requeridas)
-            : null,
-        horasAcumuladas,
+        horasRequeridas: resumen.requeridas,
+        horasAcumuladas: resumen.acumuladas,
+        horasPendientes: resumen.pendientes,
+        porcentaje: resumen.porcentaje,
       };
     })
     .filter(
@@ -347,7 +354,7 @@ export default async function HistorialPrestadoresPage({
             return null;
           }
 
-          return new Date(fecha).getFullYear();
+          return diaCalendarioMexico(fecha)?.anio ?? null;
         })
         .filter(
           (anio): anio is number =>
@@ -370,8 +377,22 @@ export default async function HistorialPrestadoresPage({
         alumno.secretaria ===
           secretariaSeleccionada;
 
+      const expediente =
+        estadoExpediente(alumno.estadoPrestacion);
+      const situacion =
+        situacionEstudiante(alumno.estadoPrestacion);
       const coincideEstado =
         estadoSeleccionado === "Todos" ||
+        (estadoSeleccionado === "ABIERTO" &&
+          expediente === "ABIERTO") ||
+        (estadoSeleccionado === "CERRADO" &&
+          expediente === "CERRADO") ||
+        (estadoSeleccionado === "Pendiente de formalización" &&
+          situacion === "Pendiente de formalización") ||
+        (estadoSeleccionado === "Activo" &&
+          situacion === "Activo") ||
+        (estadoSeleccionado === "Inactivo" &&
+          situacion === "Inactivo") ||
         alumno.estadoPrestacion ===
           estadoSeleccionado;
 
@@ -419,22 +440,8 @@ export default async function HistorialPrestadoresPage({
   // FORMATEAR FECHAS
   // =========================================================
 
-  const formatearFecha = (
-    fecha: string | null
-  ) => {
-    if (!fecha) {
-      return "—";
-    }
-
-    return new Date(fecha).toLocaleDateString(
-      "es-MX",
-      {
-        day: "2-digit",
-        month: "2-digit",
-        year: "numeric",
-      }
-    );
-  };
+  const formatearFecha = (fecha: string | null) =>
+    formatearFechaMexico(fecha, "—");
 
   return (
     <main className="min-h-screen bg-gray-50">
@@ -578,6 +585,26 @@ export default async function HistorialPrestadoresPage({
 
                 <option value="Dada de baja">
                   Dada de baja
+                </option>
+
+                <option value="Pendiente de formalización">
+                  Pendiente de formalización
+                </option>
+
+                <option value="Activo">
+                  Estudiante activo
+                </option>
+
+                <option value="Inactivo">
+                  Estudiante inactivo
+                </option>
+
+                <option value="ABIERTO">
+                  Expediente abierto
+                </option>
+
+                <option value="CERRADO">
+                  Expediente cerrado
                 </option>
               </select>
             </div>
@@ -776,6 +803,14 @@ export default async function HistorialPrestadoresPage({
                             {alumno.estadoPrestacion}
                           </span>
 
+                          {estadoExpediente(alumno.estadoPrestacion) && (
+                            <p className="mt-2 text-xs text-gray-500">
+                              {situacionEstudiante(alumno.estadoPrestacion)}
+                              {" · "}
+                              Expediente {estadoExpediente(alumno.estadoPrestacion)}
+                            </p>
+                          )}
+
                           {alumno.estadoPrestacion ===
                             "Dada de baja" &&
                             alumno.folioActaBaja && (
@@ -818,13 +853,17 @@ export default async function HistorialPrestadoresPage({
                             {alumno.horasAcumuladas}
                           </p>
 
-                          {alumno.horasRequeridas !==
-                            null && (
+                          {alumno.horasRequeridas !== null ? (
                             <p className="text-xs text-gray-500">
-                              de{" "}
-                              {
-                                alumno.horasRequeridas
-                              }
+                              de {alumno.horasRequeridas}
+                              {" · "}
+                              pendientes {alumno.horasPendientes}
+                              {" · "}
+                              {textoPorcentaje(alumno.porcentaje, 0)}
+                            </p>
+                          ) : (
+                            <p className="text-xs text-gray-500">
+                              Falta información
                             </p>
                           )}
                         </td>

@@ -16,15 +16,22 @@ export default function ActivarAlumno({
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState("");
   const [mostrarModal, setMostrarModal] = useState(false);
+  const [fechaEntrega, setFechaEntrega] = useState("");
 
   const activarAlumno = async () => {
+    if (!fechaEntrega) {
+      setError("Registre la fecha de entrega de la carta de presentación.");
+      return;
+    }
+
     setCargando(true);
     setError("");
 
     const supabase = createClient();
 
-    const { error } = await supabase.rpc("activar_asignacion", {
+    const { error } = await supabase.rpc("registrar_carta_presentacion", {
       p_asignacion_id: asignacionId,
+      p_fecha: fechaEntrega,
     });
 
     if (error) {
@@ -43,6 +50,7 @@ export default function ActivarAlumno({
 
     setMostrarModal(false);
     setError("");
+    setFechaEntrega("");
   };
 
   return (
@@ -107,11 +115,23 @@ export default function ActivarAlumno({
                   Al realizar esta acción:
                 </p>
 
+                <label className="mt-4 block text-sm font-medium text-gray-700">
+                  Fecha de entrega de la carta de presentación
+                  <input
+                    type="date"
+                    value={fechaEntrega}
+                    onChange={(event) => setFechaEntrega(event.target.value)}
+                    required
+                    className="mt-2 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none focus:border-[#9D2449]"
+                  />
+                </label>
+
                 <ul className="mt-2 space-y-2 text-sm text-gray-700">
                   <li className="flex gap-2">
                     <span className="text-[#9D2449]">•</span>
                     <span>
-                      Se registrará automáticamente la fecha de activación.
+                      Esa fecha quedará como fecha de activación y como fecha
+                      oficial de la solicitud.
                     </span>
                   </li>
 

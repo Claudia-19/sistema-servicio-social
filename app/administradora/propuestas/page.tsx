@@ -35,6 +35,7 @@ export default async function PropuestasPage() {
     .select(`
       id,
       necesidad_id,
+      otra_vacante,
       estado,
       observaciones,
       created_at,
@@ -338,6 +339,13 @@ export default async function PropuestasPage() {
                     </div>
 
                     <div className="space-y-2 text-sm text-gray-700">
+                      {asignacion.otra_vacante && (
+                        <p>
+                          <strong>Otra vacante:</strong>{" "}
+                          {asignacion.otra_vacante}
+                        </p>
+                      )}
+
                       <p>
                         <strong>Área de adscripción:</strong>{" "}
                         {area?.nombre ?? "Sin área"}
@@ -384,7 +392,8 @@ export default async function PropuestasPage() {
                     {/* CAMBIO DE VACANTE */}
                     <CambiarNecesidadAsignacion
                       asignacionId={asignacion.id}
-                      necesidadActualId={necesidad?.id}
+                      necesidadActualId={necesidad?.id ?? null}
+                      otraVacanteActual={asignacion.otra_vacante ?? null}
                     />
                   </div>
 

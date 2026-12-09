@@ -22,47 +22,18 @@ type Personal = {
   puesto: string | null;
   adscripcion_id: number | null;
 };
-type ProgramaCatalogo = {
+type ProgramaDependencia = {
+  id: number;
   clave: string;
-  programa: string;
+  nombre: string;
   perfiles: string[];
-};
-const programasPorArea: Array<{
-  nombres: string[];
-  datos: ProgramaCatalogo;
-}> = [
-  { nombres: ["ADMINISTRACIÓN", "SECRETARÍA DE ADMINISTRACIÓN"], datos: { clave: "14P15-3B026D091F046-SSA", programa: "La Administración al Interior del Gobierno Municipal", perfiles: ["Lic. en Psicología", "Lic. en Administración", "Lic. en Sistemas Computacionales", "Lic. en Contaduría", "Lic. en Derecho", "Técnico en Electricidad", "Técnico en Programación", "Técnico en Administración en Recursos Humanos", "Técnico en Contabilidad", "Técnico en Logística", "Técnico en Soporte y Mantenimiento de Computo"] } },
-  { nombres: ["SISTEMA DIF MUNICIPAL"], datos: { clave: "14P16-3B001D003E002F003-SSA", programa: "Asistencia al Sistema DIF Municipal de Pachuca", perfiles: ["Lic. en Psicología", "Lic. en Ciencias de la Educación", "Lic. en Derecho", "Lic. en Pedagogía", "Lic. en Diseño Grafico", "Lic. en Administración", "Lic. en Sistemas Computacionales", "Lic. en Trabajo Social", "Lic. en Gastronomía", "Lic. en Nutrición", "Lic. en Intervención Educativa", "Lic. en Psicopedagogía", "Lic. en Terapia Física", "Lic. y Técnico en Puericultura", "Lic. y Técnico en Gericultura", "Técnico en Programación", "Técnico en Contabilidad", "Técnico en Preparación de Alimentos y Bebidas", "Técnico en Soporte y Mantenimiento de Computo"] } },
-  { nombres: ["DESARROLLO HUMANO Y SOCIAL"], datos: { clave: "14P16-3D006E004F009-SSA", programa: "Fortalecimiento del Desarrollo Social en la Ciudadanía del Municipio de Pachuca", perfiles: ["Lic. en Sistemas Computacionales", "Lic. en Diseño Grafico", "Lic. en Contaduría", "Lic. en Administración", "Lic. en Trabajo Social", "Lic. en Ciencias de la Comunicación", "Lic. en Arquitectura", "Lic. en Ciencias de la Educación", "Lic. en Historia de México", "Técnico en Programación", "Técnico en Administración en Recursos Humanos", "Técnico en Logística", "Técnico en Soporte y Mantenimiento de Computo", "Técnico en Diseño Gráfico Digital"] } },
-  { nombres: ["MEDIO AMBIENTE Y DESARROLLO SUSTENTABLE"], datos: { clave: "14P16-3A002C001D020F025-SSA", programa: "Fomentar los Hábitos Ambientales en la Ciudadanía del Municipio de Pachuca", perfiles: ["Ing. Forestal", "Lic. en Biología", "Lic. en Administración", "Técnico en Administración en Recursos Humanos", "Técnico en Soporte y Mantenimiento de Computo", "Técnico en Contabilidad"] } },
-  { nombres: ["TESORERÍA MUNICIPAL"], datos: { clave: "14P16-3D007F010-SSA", programa: "Fortalecimiento a la Tesorería Municipal", perfiles: ["Lic. en Arquitectura", "Lic. en Administración", "Lic. en Sistemas Computacionales", "Lic. en Contaduría", "Lic. en Derecho", "Técnico en Construcción", "Técnico en Programación", "Técnico en Administración en Recursos Humanos", "Técnico en Contabilidad", "Técnico en Soporte y Mantenimiento de Computo"] } },
-  { nombres: ["OBRAS PÚBLICAS, DESARROLLO URBANO, VIVIENDA Y MOVILIDAD"], datos: { clave: "14P16-3D008F011-SSA", programa: "Fortalecimiento de la Construcción de Obras Públicas y Desarrollo Urbano en el Municipio de Pachuca", perfiles: ["Lic. en Arquitectura", "Lic. en Construcción", "Lic. en Diseño Grafico", "Lic. en Administración", "Lic. en Sistemas Computacionales", "Técnico en Construcción", "Técnico en Administración en Recursos Humanos", "Técnico en Programación", "Técnico en Logística", "Técnico en Diseño Gráfico Digital"] } },
-  { nombres: ["SERVICIOS PÚBLICOS MUNICIPALES"], datos: { clave: "14P16-3A001D014F013-SSA", programa: "Fortalecimiento en los Servicios Públicos Municipales", perfiles: ["Lic. en Sistemas Computacionales", "Lic. en Diseño Grafico", "Lic. en Automotriz", "Lic. en Administración", "Lic. en Derecho", "Lic. en Zootecnia y Veterinaria", "Ing. Forestal", "Técnico en Programación", "Técnico en Administración en Recursos Humanos", "Técnico en Electricidad"] } },
-  { nombres: ["SEGURIDAD PÚBLICA, TRÁNSITO Y VIALIDAD MUNICIPAL"], datos: { clave: "14P16-3B009D037F038-SSA", programa: "Fortalecer y Salvaguardar la Integridad Física de la Ciudadanía del Municipio de Pachuca", perfiles: ["Lic. en Derecho", "Lic. en Psicología", "Lic. en Administración", "Lic. en Contaduría", "Lic. en Sistemas Computacionales", "Lic. en Criminología", "Técnico en Administración en Recursos Humanos", "Técnico en Contabilidad"] } },
-  { nombres: ["INSTITUTO MUNICIPAL PARA LA JUVENTUD DE PACHUCA"], datos: { clave: "14P16-3B007D028F032-SSA", programa: "Fortalecimiento a los Jóvenes de Pachuca", perfiles: ["Lic. en Administración", "Lic. en Psicología", "Lic. en Sistemas Computacionales", "Lic. en Mercadotecnia", "Lic. en Diseño Grafico", "Técnico en Programación", "Lic. en Ciencias de la Comunicación"] } },
-  { nombres: ["SECRETARÍA DE CONTRALORÍA"], datos: { clave: "14P16-3D018F023-SSA", programa: "Fortalecimiento de los Procedimientos de la Gestión Pública Municipal", perfiles: ["Lic. en Arquitectura", "Lic. en Administración", "Lic. en Sistemas Computacionales", "Lic. en Contaduría", "Lic. en Derecho", "Ing. Civil", "Técnico en Programación", "Técnico en Administración en Recursos Humanos", "Técnico en Soporte y Mantenimiento de Computo"] } },
-  { nombres: ["SECRETARÍA GENERAL MUNICIPAL"], datos: { clave: "14P16-3D019F024-SSA", programa: "Fortalecimiento de la Política Interna de Pachuca", perfiles: ["Lic. en Contaduría", "Lic. en Ciencias de la Comunicación", "Lic. en Derecho", "Ing. En Financiera", "Lic. en Administración", "Lic. en Sistemas Computacionales", "Técnico en Administración en Recursos Humanos", "Técnico en Logística", "Técnico en Programación", "Técnico en Soporte y Mantenimiento de Computo"] } },
-  { nombres: ["SECRETARÍA PARTICULAR"], datos: { clave: "14P16-3D060F046-SSA", programa: "Fortalecimiento en la Unidad con la Ciudadanía", perfiles: ["Lic. en Administración", "Lic. en Derecho", "Lic. en Contaduría", "Lic. en Ciencias de la Comunicación", "Lic. en Mercadotecnia", "Técnico en Programación", "Técnico en Administración en Recursos Humanos", "Técnico en Logística", "Técnico en Soporte y Mantenimiento de Computo"] } },
-  { nombres: ["INSTITUTO MUNICIPAL PARA LA PREVENCIÓN DE ADICCIONES"], datos: { clave: "14P16-3B004D022F027-SSA", programa: "Fortalecimiento en Prevención de Adicciones", perfiles: ["Lic. en Sistemas Computacionales", "Lic. en Psicología", "Lic. en Diseño Grafico", "Lic. en Contaduría", "Lic. en Administración", "Lic. en Mercadotecnia", "Técnico en Programación", "Técnico en Administración en Recursos Humanos", "Técnico en Logística", "Técnico en Soporte y Mantenimiento de Computo"] } },
-  { nombres: ["DESARROLLO ECONÓMICO"], datos: { clave: "14P16-3D027F031-SSA", programa: "Fortalecimiento de la Actividad Económica en el Municipio de Pachuca", perfiles: ["Lic. en Diseño Gráfico", "Lic. en Diseño Gráfico Digital", "Lic. en Comercio Exterior", "Lic. en Turismo", "Lic. en Administración", "Lic. en Ingeniería en Negocios", "Lic. en Arquitectura", "Lic. en Administración de Empresas", "Lic. en Administración de Empresas Turísticas", "Lic. en Gestión Turística y Gastronómica", "Lic.- en Ingeniería Civil", "Técnico en Logística", "Técnico en Programación", "Técnico en Administración en Recursos Humanos", "Técnico en Soporte y Mantenimiento de Computo", "Técnico en Secretaria Ejecutivo Bilingüe", "Técnico en Servicios y Hospedajes"] } },
-  { nombres: ["INSTITUTO MUNICIPAL DE LA CULTURA"], datos: { clave: "14P16-3D029E013F033-SSA", programa: "Reforzando el Desarrollo Integral a través del Arte y la Cultura", perfiles: ["Lic. en Diseño Gráfico", "Lic. en Ciencias de la Comunicación", "Lic. en Administración", "Lic. en Danza", "Lic. en Artes", "Lic. en Sistemas Computacionales", "Lic. en Mercadotecnia", "Técnico en Logística", "Técnico en Programación", "Técnico en Administración en Recursos Humanos", "Técnico en Soporte y Mantenimiento de Computo"] } },
-  { nombres: ["SECRETARÍA DE PLANEACIÓN E INVESTIGACIÓN"], datos: { clave: "14P16-3D030F034-SSA", programa: "Fortalecimiento de Proyectos Estratégicos en la Administración Pública Municipal", perfiles: ["Lic. en Contaduría", "Lic. en Sistemas Computacionales", "Lic. en Derecho", "Lic. en Administración", "Técnico en Logística", "Técnico en Administración en Recursos Humanos", "Técnico en Contabilidad", "Técnico en Programación", "Técnico en Soporte y Mantenimiento de Computo"] } },
-  { nombres: ["INSTITUTO MUNICIPAL DE INVESTIGACIÓN Y PLANEACIÓN"], datos: { clave: "14P16-3D023E010F028-SSA", programa: "Planeación e Investigación Municipal", perfiles: ["Lic. en Arquitectura", "Lic. en Ciencias Políticas y Administración Pública", "Lic. en Comunicación", "Lic. en Historia de México", "Lic. en Diseño Gráfico", "Técnico en Programación", "Técnico en Administración en Recursos Humanos", "Técnico en Soporte y Mantenimiento de Computo"] } },
-  { nombres: ["SECRETARÍA DE LAS MUJERES DE PACHUCA"], datos: { clave: "14P16-3B006D025F029-SSA", programa: "Fortalecimiento Municipal para las Mujeres de Pachuca", perfiles: ["Lic. en Diseño Grafico", "Lic. en Psicología", "Lic. en Mercadotecnia", "Lic. en Administración", "Lic. en Trabajo Social", "Lic. en Derecho", "Técnico en Administración en Recursos Humanos", "Técnico en Soporte y Mantenimiento de Computo"] } },
-  { nombres: ["INSTITUTO MUNICIPAL DEL DEPORTE"], datos: { clave: "14P16-3B019D084E054F060-SSA", programa: "Fortalecimiento al Instituto Municipal del Deporte", perfiles: ["Lic. en Diseño Grafico", "Lic. en Educación Física", "Lic. en Nutrición", "Lic. en Comunicación", "Lic. en Administración", "Lic. en Mercadotecnia", "Lic. en Psicología", "Técnico en Logística", "Técnico en Programación", "Técnico en Administración en Recursos Humanos", "Técnico en Soporte y Mantenimiento de Computo", "Técnico en Diseño Gráfico Digital"] } },
-];
-const normalizarTexto = (texto: string) =>
-  texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().trim();
-const obtenerPrograma = (nombreArea: string) => {
-  const nombreNormalizado = normalizarTexto(nombreArea);
-  return programasPorArea.find((item) =>
-    item.nombres.some((nombre) => normalizarTexto(nombre) === nombreNormalizado)
-  )?.datos ?? null;
 };
 export default function NuevaNecesidadPage() {
   const router = useRouter();
   const supabase = createClient();
   const [area, setArea] = useState<Area | null>(null);
+  const [programas, setProgramas] = useState<ProgramaDependencia[]>([]);
+  const [programaId, setProgramaId] = useState("");
   const [loadingArea, setLoadingArea] = useState(true);
   const [adscripciones, setAdscripciones] = useState<Adscripcion[]>([]);
   const [loadingAdscripciones, setLoadingAdscripciones] = useState(false);
@@ -95,7 +66,7 @@ export default function NuevaNecesidadPage() {
       }
       const { data: usuario, error: usuarioError } = await supabase
         .from("usuarios")
-        .select("area_id")
+        .select("area_id, dependencia_id")
         .eq("id", user.id)
         .single();
       if (usuarioError || !usuario?.area_id) {
@@ -116,6 +87,40 @@ export default function NuevaNecesidadPage() {
       } else {
         setArea(areaData);
         setFormulario((prev) => ({ ...prev, area_id: String(areaData.id) }));
+
+        let consultaProgramas = supabase
+          .from("programas_servicio")
+          .select("id, clave, nombre, programas_perfiles(nombre)")
+          .order("nombre", { ascending: true });
+        consultaProgramas = usuario.dependencia_id
+          ? consultaProgramas.eq("dependencia_id", usuario.dependencia_id)
+          : consultaProgramas.eq("area_id", areaData.id);
+        const { data: programasData, error: programasError } = await consultaProgramas;
+        if (programasError) {
+          console.error(programasError);
+          setError("No fue posible cargar los programas oficiales de la dependencia.");
+          setProgramas([]);
+        } else {
+          const lista = (programasData ?? []).map((programa) => {
+            const perfilesRelacion = programa.programas_perfiles as
+              | { nombre: string }[]
+              | { nombre: string }
+              | null;
+            const perfiles = Array.isArray(perfilesRelacion)
+              ? perfilesRelacion
+              : perfilesRelacion
+                ? [perfilesRelacion]
+                : [];
+            return {
+              id: programa.id,
+              clave: programa.clave,
+              nombre: programa.nombre,
+              perfiles: perfiles.map((perfil) => perfil.nombre),
+            };
+          });
+          setProgramas(lista);
+          setProgramaId(lista.length === 1 ? String(lista[0].id) : "");
+        }
 
         setLoadingAdscripciones(true);
         const { data: adscripcionesData, error: adscripcionesError } = await supabase
@@ -278,9 +283,9 @@ export default function NuevaNecesidadPage() {
       return;
     }
 
-    const programa = area ? obtenerPrograma(area.nombre) : null;
+    const programa = programas.find((item) => String(item.id) === programaId) ?? null;
     if (!programa) {
-      setError("No se encontró un programa configurado para el área de adscripción de esta cuenta.");
+      setError("No se encontró un programa oficial para la dependencia de esta cuenta.");
       setGuardando(false);
       return;
     }
@@ -307,7 +312,7 @@ export default function NuevaNecesidadPage() {
         coordinador_id: user.id,
         area_id: usuario.area_id,
         adscripcion_id: Number(formulario.adscripcion_id),
-        programa: programa.programa,
+        programa: programa.nombre,
         clave_programa: programa.clave,
         perfil_requerido:
           formulario.perfil_requerido.trim(),
@@ -413,18 +418,35 @@ export default function NuevaNecesidadPage() {
           <div className="rounded-xl border border-dorado-claro bg-white p-6 shadow-sm">
             <div className="mb-4 h-1 w-12 rounded-full bg-vino-claro" />
             <h3 className="text-lg font-semibold text-vino-oscuro">Datos del programa</h3>
-            <p className="mt-1 text-sm text-gris-oscuro">El programa y la clave se asignan automáticamente de acuerdo con el área de adscripción.</p>
+            <p className="mt-1 text-sm text-gris-oscuro">El programa y la clave se cargan desde el catálogo oficial de la dependencia.</p>
             <div className="mt-5 grid gap-5 md:grid-cols-2">
               <div>
-                <label className="mb-2 block text-sm font-medium text-vino-oscuro">Programa</label>
-                <div className="min-h-[48px] rounded-lg border border-gray-300 bg-gray-100 px-4 py-3 text-sm text-gray-900">
-                  {loadingArea ? "Cargando programa..." : obtenerPrograma(area?.nombre ?? "")?.programa ?? "Sin programa configurado"}
-                </div>
+                <label htmlFor="programa_id" className="mb-2 block text-sm font-medium text-vino-oscuro">Programa</label>
+                {programas.length > 1 ? (
+                  <select
+                    id="programa_id"
+                    value={programaId}
+                    onChange={(e) => {
+                      setProgramaId(e.target.value);
+                      setFormulario((prev) => ({ ...prev, carrera: "" }));
+                    }}
+                    className="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm text-gray-900 outline-none transition focus:border-vino-claro focus:ring-2 focus:ring-[#D4C29C]"
+                  >
+                    <option value="">Selecciona un programa</option>
+                    {programas.map((programa) => (
+                      <option key={programa.id} value={programa.id}>{programa.nombre}</option>
+                    ))}
+                  </select>
+                ) : (
+                  <div className="min-h-[48px] rounded-lg border border-gray-300 bg-gray-100 px-4 py-3 text-sm text-gray-900">
+                    {loadingArea ? "Cargando programa..." : programas[0]?.nombre ?? "Sin programa configurado"}
+                  </div>
+                )}
               </div>
               <div>
                 <label className="mb-2 block text-sm font-medium text-vino-oscuro">Clave del programa</label>
                 <div className="min-h-[48px] rounded-lg border border-gray-300 bg-gray-100 px-4 py-3 text-sm text-gray-900">
-                  {loadingArea ? "Cargando clave..." : obtenerPrograma(area?.nombre ?? "")?.clave ?? "Sin clave configurada"}
+                  {loadingArea ? "Cargando clave..." : programas.find((item) => String(item.id) === programaId)?.clave ?? "Sin clave configurada"}
                 </div>
               </div>
             </div>
@@ -435,9 +457,9 @@ export default function NuevaNecesidadPage() {
             <p className="mt-1 text-sm text-gris-oscuro">Selecciona el perfil académico que requiere la vacante de acuerdo con el programa.</p>
             <div className="mt-5">
               <label htmlFor="carrera" className="mb-2 block text-sm font-medium text-vino-oscuro">Perfil académico requerido *</label>
-              <select id="carrera" name="carrera" value={formulario.carrera} onChange={handleChange} required disabled={loadingArea || !area || !obtenerPrograma(area?.nombre ?? "")} className="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-gray-900 outline-none transition focus:border-vino-claro focus:ring-2 focus:ring-[#D4C29C] disabled:bg-gray-100">
+              <select id="carrera" name="carrera" value={formulario.carrera} onChange={handleChange} required disabled={loadingArea || !programaId} className="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-gray-900 outline-none transition focus:border-vino-claro focus:ring-2 focus:ring-[#D4C29C] disabled:bg-gray-100">
                 <option value="">{loadingArea ? "Cargando perfiles..." : "Selecciona un perfil académico"}</option>
-                {obtenerPrograma(area?.nombre ?? "")?.perfiles.map((perfil) => (
+                {(programas.find((item) => String(item.id) === programaId)?.perfiles ?? []).map((perfil) => (
                   <option key={perfil} value={perfil}>{perfil}</option>
                 ))}
                 <option value="Otra">Otra</option>

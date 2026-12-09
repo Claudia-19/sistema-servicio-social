@@ -25,12 +25,111 @@ type Necesidad = {
 
 interface Props {
   asignacionId: number;
-  necesidadActualId: number;
+  necesidadActualId: number | null;
+  otraVacanteActual: string | null;
+}
+
+async function cambiarPropuestaSinVacante(
+  supabase: ReturnType<typeof createClient>,
+  asignacionId: number,
+  nuevaNecesidadId: number,
+  otraVacanteActual: string | null
+) {
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return "Tu sesión ha expirado.";
+  }
+
+  const { data: propuesta, error: errorPropuesta } = await supabase
+    .from("asignaciones")
+    .select("id, estado, necesidad_id")
+    .eq("id", asignacionId)
+    .maybeSingle();
+
+  if (errorPropuesta || !propuesta || propuesta.estado !== "Pendiente") {
+    return "La propuesta no existe o ya fue procesada";
+  }
+
+  if (propuesta.necesidad_id != null) {
+    return "La vacante de la propuesta cambió. Actualiza la página e inténtalo de nuevo.";
+  }
+
+  const { data: vacante, error: errorVacante } = await supabase
+    .from("necesidades")
+    .select("id, estado, vacantes_disponibles")
+    .eq("id", nuevaNecesidadId)
+    .maybeSingle();
+
+  if (
+    errorVacante ||
+    !vacante ||
+    vacante.estado !== "Disponible" ||
+    (vacante.vacantes_disponibles ?? 0) <= 0
+  ) {
+    return "La nueva vacante no existe";
+  }
+
+  const { data: actualizada, error: errorCambio } = await supabase
+    .from("asignaciones")
+    .update({
+      necesidad_id: nuevaNecesidadId,
+      otra_vacante: null,
+    })
+    .eq("id", asignacionId)
+    .eq("estado", "Pendiente")
+    .is("necesidad_id", null)
+    .select("id, estado");
+
+  if (errorCambio || !actualizada || actualizada.length === 0) {
+    return "La propuesta no existe o ya fue procesada";
+  }
+
+  if (actualizada[0].estado !== "Pendiente") {
+    await supabase
+      .from("asignaciones")
+      .update({
+        necesidad_id: null,
+        otra_vacante: otraVacanteActual,
+      })
+      .eq("id", asignacionId)
+      .eq("estado", "Pendiente");
+
+    return "La propuesta no existe o ya fue procesada";
+  }
+
+  const { error: errorHistorial } = await supabase
+    .from("historial_cambios_asignacion")
+    .insert({
+      asignacion_id: asignacionId,
+      necesidad_anterior_id: null,
+      necesidad_nueva_id: nuevaNecesidadId,
+      cambiado_por: user.id,
+      fecha_cambio: new Date().toISOString(),
+    });
+
+  if (errorHistorial) {
+    await supabase
+      .from("asignaciones")
+      .update({
+        necesidad_id: null,
+        otra_vacante: otraVacanteActual,
+      })
+      .eq("id", asignacionId)
+      .eq("estado", "Pendiente");
+
+    return "No fue posible registrar el cambio en el historial. La vacante no se modificó.";
+  }
+
+  return "";
 }
 
 export default function CambiarNecesidadAsignacion({
   asignacionId,
   necesidadActualId,
+  otraVacanteActual,
 }: Props) {
   const supabase = createClient();
   const router = useRouter();
@@ -97,15 +196,30 @@ export default function CambiarNecesidadAsignacion({
     setError("");
     setMensaje("");
 
-    const { error } = await supabase.rpc("cambiar_necesidad_asignacion", {
-      p_asignacion_id: asignacionId,
-      p_necesidad_nueva_id: nuevaNecesidadId,
-    });
+    if (necesidadActualId != null) {
+      const { error } = await supabase.rpc("cambiar_necesidad_asignacion", {
+        p_asignacion_id: asignacionId,
+        p_necesidad_nueva_id: nuevaNecesidadId,
+      });
 
-    if (error) {
-      setError(error.message);
-      setGuardando(false);
-      return;
+      if (error) {
+        setError(error.message);
+        setGuardando(false);
+        return;
+      }
+    } else {
+      const cambioDirecto = await cambiarPropuestaSinVacante(
+        supabase,
+        asignacionId,
+        nuevaNecesidadId,
+        otraVacanteActual
+      );
+
+      if (cambioDirecto) {
+        setError(cambioDirecto);
+        setGuardando(false);
+        return;
+      }
     }
 
     setMensaje("La vacante fue cambiada correctamente.");

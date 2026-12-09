@@ -117,7 +117,7 @@ export default async function ImprimirSolicitudAlumnoPage() {
       contactos_adicionales
     `)
     .eq("usuario_id", user.id)
-    .order("fecha_solicitud", { ascending: false })
+    .order("id", { ascending: false })
     .limit(1)
     .maybeSingle();
 
@@ -156,7 +156,7 @@ export default async function ImprimirSolicitudAlumnoPage() {
       emergencia_2_telefono
     `)
       .eq("usuario_id", user.id)
-      .order("fecha_solicitud", { ascending: false })
+      .order("id", { ascending: false })
       .limit(1)
       .maybeSingle();
     solicitud = reintento.data

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { useRouter } from "next/navigation";
+import { anchoAvance, textoPorcentaje } from "@/lib/horas";
 
 type RegistroHora = {
   id: number;
@@ -24,7 +25,7 @@ type Alumno = {
   horasRequeridas: number | null;
   horasAcumuladas: number;
   horasRestantes: number | null;
-  porcentaje: number;
+  porcentaje: number | null;
   horasDelMes: number | null;
   estadoHoras: string;
   registros: RegistroHora[];
@@ -306,7 +307,7 @@ export default function CapturaHoras({
                 <td className="px-5 py-4 text-center font-medium">
                   {alumno.horasRequeridas !== null
                     ? `${alumno.horasRequeridas} h`
-                    : "—"}
+                    : "Falta información"}
                 </td>
 
                 {/* ACUMULADAS */}
@@ -320,14 +321,14 @@ export default function CapturaHoras({
                 <td className="px-5 py-4 text-center font-medium text-gray-700">
                   {alumno.horasRestantes !== null
                     ? `${alumno.horasRestantes} h`
-                    : "—"}
+                    : "Falta información"}
                 </td>
 
                 {/* PROGRESO */}
 
                 <td className="px-5 py-4">
 
-                  {alumno.horasRequeridas !== null ? (
+                  {alumno.porcentaje !== null ? (
                     <div className="w-32">
 
                       <div className="mb-1 flex justify-between text-xs">
@@ -337,7 +338,7 @@ export default function CapturaHoras({
                         </span>
 
                         <span className="font-semibold text-[#621132]">
-                          {alumno.porcentaje.toFixed(0)}%
+                          {textoPorcentaje(alumno.porcentaje, 0)}
                         </span>
 
                       </div>
@@ -354,7 +355,7 @@ export default function CapturaHoras({
                               : "bg-[#9D2449]"
                           }`}
                           style={{
-                            width: `${alumno.porcentaje}%`,
+                            width: `${anchoAvance(alumno.porcentaje)}%`,
                           }}
                         />
 
@@ -363,7 +364,7 @@ export default function CapturaHoras({
                     </div>
                   ) : (
                     <span className="text-xs text-gray-400">
-                      Sin definir
+                      Falta información
                     </span>
                   )}
 
@@ -410,6 +411,10 @@ export default function CapturaHoras({
                     "Próximo a finalizar" ? (
                     <span className="whitespace-nowrap rounded-full bg-yellow-100 px-3 py-1 text-xs font-medium text-yellow-800">
                       🟡 Próximo a finalizar
+                    </span>
+                  ) : alumno.estadoHoras === "Falta información" ? (
+                    <span className="whitespace-nowrap rounded-full bg-gray-100 px-3 py-1 text-xs font-medium text-gray-700">
+                      Falta información
                     </span>
                   ) : (
                     <span className="whitespace-nowrap rounded-full bg-blue-100 px-3 py-1 text-xs font-medium text-blue-800">

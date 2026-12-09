@@ -1,15 +1,11 @@
 ﻿"use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import HeaderInstitucional from "@/components/HeaderInstitucional";
 
 export default function LoginPage() {
-  const router = useRouter();
-  const supabase = createClient();
-
   const [identificador, setIdentificador] = useState("");
   const [contrasena, setContrasena] = useState("");
   const [error, setError] = useState("");
@@ -23,8 +19,11 @@ const handleLogin = async (e: React.FormEvent<HTMLFormElement>) => {
   try {
     const valor = identificador.trim();
 
-    // Si parece un correo, conservar el acceso habitual del alumno.
+    // El cliente de Supabase se crea solo al autenticar por correo.
+    // Crearlo al renderizar renovaba un token vencido y borraba la cookie
+    // que acababa de guardar el acceso del personal.
     if (valor.includes("@")) {
+      const supabase = createClient();
       const { error } = await supabase.auth.signInWithPassword({
         email: valor,
         password: contrasena,
@@ -55,8 +54,9 @@ const handleLogin = async (e: React.FormEvent<HTMLFormElement>) => {
       }
     }
 
-    router.push("/dashboard");
-    router.refresh();
+    // Navegación completa para que el panel lea la cookie recién emitida
+    // y no una vista previa hecha sin sesión.
+    window.location.assign("/dashboard");
   } catch {
     setError("No fue posible iniciar sesión. Inténtalo nuevamente.");
   } finally {

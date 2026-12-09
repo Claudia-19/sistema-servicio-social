@@ -51,7 +51,7 @@ export default async function AlumnoPage() {
   fecha_solicitud
 `)
     .eq("usuario_id", user.id)
-    .order("fecha_solicitud", { ascending: false })
+    .order("id", { ascending: false })
     .limit(1)
     .maybeSingle();
 
@@ -177,7 +177,7 @@ export default async function AlumnoPage() {
   if (estadoSolicitud === "Asignada") {
     textoEstado = "Asignada";
     textoNotificacion =
-      "Su solicitud cuenta con una asignación autorizada. Le recomendamos consultar la información de su asignación y estar pendiente de su correo electrónico.";
+      "Su solicitud cuenta con una asignación autorizada. Acuda con su carta de presentación a Calle Hidalgo #303, Col. Centro, C.P. 42000, Pachuca de Soto, Hidalgo. Consulte la información de su asignación y esté pendiente de su correo electrónico.";
   }
 
   if (estadoSolicitud === "Rechazada") {
@@ -266,6 +266,12 @@ export default async function AlumnoPage() {
               {textoEstado}
             </span>
 
+            {solicitud && !solicitud.fecha_solicitud && (
+              <p className="mt-3 text-sm text-[#707272]">
+                Pendiente de formalización
+              </p>
+            )}
+
             {areaAsignada && (
               <p className="mt-3 text-sm text-[#707272]">
                 <strong className="text-[#621132]">
@@ -289,10 +295,20 @@ export default async function AlumnoPage() {
               proceso.
             </p>
 
-            <div className="mt-5 rounded-lg bg-gray-50 p-4">
+            <div className="mt-5 space-y-3 rounded-lg bg-gray-50 p-4">
               <p className="text-sm leading-6 text-[#707272]">
                 {textoNotificacion}
               </p>
+
+              {solicitud && !solicitud.fecha_solicitud && (
+                <p className="text-sm leading-6 text-[#707272]">
+                  La fecha oficial de tu solicitud será registrada por
+                  Recursos Humanos cuando te presentes para recibir tu
+                  carta de presentación. Hasta ese momento, tu solicitud
+                  permanecerá pendiente de formalización. No es necesario
+                  realizar ningún registro adicional.
+                </p>
+              )}
             </div>
           </div>
         </div>
@@ -439,10 +455,10 @@ export default async function AlumnoPage() {
                 <strong className="text-[#621132]">
                   Importante:
                 </strong>{" "}
-                Deberá presentarse en el Departamento de
-                Profesionalización con su carta de presentación
-                y los documentos correspondientes para continuar
-                con su proceso.
+                Deberá presentarse con su carta de presentación
+                y los documentos correspondientes en Calle Hidalgo
+                #303, Col. Centro, C.P. 42000, Pachuca de Soto,
+                Hidalgo, para continuar con su proceso.
               </p>
             </div>
           </div>

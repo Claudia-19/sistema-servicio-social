@@ -147,7 +147,7 @@ export default function SolicitudPage() {
         .from("solicitudes")
         .select("*")
         .eq("usuario_id", user.id)
-        .order("fecha_solicitud", { ascending: false })
+        .order("id", { ascending: false })
         .limit(1)
         .maybeSingle();
       if (solicitud) {

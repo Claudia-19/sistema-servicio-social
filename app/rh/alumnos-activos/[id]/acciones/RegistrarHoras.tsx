@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { useRouter } from "next/navigation";
+import { partesMexico } from "@/lib/fechas";
 
 type RegistrarHorasProps = {
   asignacionId: number;
@@ -13,14 +14,14 @@ export default function RegistrarHoras({
 }: RegistrarHorasProps) {
   const router = useRouter();
 
-  const fechaActual = new Date();
+  const hoyMexico = partesMexico();
 
   const [mostrarModal, setMostrarModal] = useState(false);
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState("");
 
-  const [mes, setMes] = useState(fechaActual.getMonth() + 1);
-  const [anio, setAnio] = useState(fechaActual.getFullYear());
+  const [mes, setMes] = useState(hoyMexico.mes);
+  const [anio, setAnio] = useState(hoyMexico.anio);
   const [horas, setHoras] = useState("");
   const [observaciones, setObservaciones] = useState("");
 
@@ -43,8 +44,9 @@ export default function RegistrarHoras({
     setError("");
     setHoras("");
     setObservaciones("");
-    setMes(fechaActual.getMonth() + 1);
-    setAnio(fechaActual.getFullYear());
+    const actual = partesMexico();
+    setMes(actual.mes);
+    setAnio(actual.anio);
     setMostrarModal(true);
   };
 
@@ -91,14 +93,17 @@ export default function RegistrarHoras({
 
     const { error: errorRegistro } = await supabase
       .from("registro_horas")
-      .insert({
-        asignacion_id: asignacionId,
-        anio,
-        mes,
-        horas: horasNumericas,
-        observaciones: observaciones.trim() || null,
-        registrado_por: user.id,
-      });
+      .upsert(
+        {
+          asignacion_id: asignacionId,
+          anio,
+          mes,
+          horas: horasNumericas,
+          observaciones: observaciones.trim() || null,
+          registrado_por: user.id,
+        },
+        { onConflict: "asignacion_id,anio,mes" },
+      );
 
     if (errorRegistro) {
       if (errorRegistro.code === "23505") {

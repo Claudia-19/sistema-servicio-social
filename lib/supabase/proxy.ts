@@ -44,8 +44,18 @@ export async function updateSession(request: NextRequest) {
 
   // IMPORTANT: If you remove getClaims() and you use server-side rendering
   // with the Supabase client, your users may be randomly logged out.
-  const { data } = await supabase.auth.getClaims();
-  const user = data?.claims;
+  // getClaims valida el JWT sin depender de un refresh concurrente.
+  // Si el token de actualización ya fue rotado, no debe tumbar la petición:
+  // se trata como sesión ausente y las rutas protegidas vuelven al login.
+  let user: { sub?: string } | null = null;
+  try {
+    const { data, error } = await supabase.auth.getClaims();
+    if (!error) {
+      user = data?.claims ?? null;
+    }
+  } catch {
+    user = null;
+  }
 
   const pathname = request.nextUrl.pathname;
 
@@ -55,6 +65,7 @@ const rutasPublicas = [
   "/auth",
   "/api/auth/username-login",
   "/api/auth",
+  "/api/cron/alertas-captura",
 ];
 
 const esRutaPublica = rutasPublicas.some(

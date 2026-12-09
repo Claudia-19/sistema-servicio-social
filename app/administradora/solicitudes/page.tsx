@@ -37,7 +37,8 @@ export default async function SolicitudesAdministradoraPage() {
       estado,
       fecha_solicitud
     `)
-    .order("fecha_solicitud", { ascending: false });
+    .order("fecha_solicitud", { ascending: false, nullsFirst: false })
+    .order("id", { ascending: false });
 
   return (
     <main className="min-h-screen bg-gray-50">

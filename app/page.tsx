@@ -94,11 +94,12 @@ export default function Home() {
 
                 <p className="mt-3 text-sm leading-6 text-[#707272]">
                   Una vez definida el área de asignación, será necesario acudir
-                  al Departamento de Profesionalización con la{" "}
+                  con la{" "}
                   <strong className="font-bold text-[#621132]">
                     carta de presentación en original y copia
-                  </strong>
-                  .
+                  </strong>{" "}
+                  a Calle Hidalgo #303, Col. Centro, C.P. 42000, Pachuca de
+                  Soto, Hidalgo.
                 </p>
               </div>
 

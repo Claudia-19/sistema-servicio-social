@@ -1,12 +1,15 @@
 import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import LogoutButton from "@/components/LogoutButton";
 import HeaderInstitucional from "@/components/HeaderInstitucional";
 import Link from "next/link";
+import { consultarProgramas } from "@/lib/programas";
 
 export const instant = false;
 
 export default async function AdministradoraPage() {
+  await connection();
   const supabase = await createClient();
 
   const {
@@ -32,7 +35,8 @@ export default async function AdministradoraPage() {
   const { data: solicitudes } = await supabase
     .from("solicitudes")
     .select("id, nombre, carrera, tipo_proceso, estado")
-    .order("fecha_solicitud", { ascending: false });
+    .order("fecha_solicitud", { ascending: false, nullsFirst: false })
+    .order("id", { ascending: false });
 
   // Consultar vacantes
   const { data: necesidades } = await supabase
@@ -48,6 +52,8 @@ export default async function AdministradoraPage() {
       )
     `)
     .order("created_at", { ascending: false });
+
+  const { programas, error: errorProgramas } = await consultarProgramas(supabase);
 
   const solicitudesPendientes =
     solicitudes?.filter(
@@ -154,6 +160,16 @@ export default async function AdministradoraPage() {
             </p>
           </div>
 
+          <div className="rounded-xl border border-[#D4C29C] bg-white p-6 shadow-sm">
+            <p className="text-sm text-gray-500">
+              Programas oficiales
+            </p>
+
+            <p className="mt-2 text-3xl font-bold text-[#621132]">
+              {errorProgramas ? "—" : programas.length}
+            </p>
+          </div>
+
         </div>
 
         {/* ACCIONES PRINCIPALES */}
@@ -197,6 +213,23 @@ export default async function AdministradoraPage() {
               Consultar vacantes
             </Link>
 
+          </div>
+
+          <div className="rounded-xl border border-[#D4C29C] bg-white p-6 shadow-sm">
+            <h3 className="text-lg font-semibold text-gray-900">
+              Programas oficiales
+            </h3>
+
+            <p className="mt-2 text-sm text-gray-600">
+              Consulta las secretarías, institutos, claves y perfiles profesionales.
+            </p>
+
+            <Link
+              href="/administradora/programas"
+              className="mt-5 inline-block rounded-lg bg-[#621132] px-4 py-2 text-sm font-medium text-white transition hover:bg-[#9D2449]"
+            >
+              Consultar programas
+            </Link>
           </div>
 
           {/* PROPUESTAS */}

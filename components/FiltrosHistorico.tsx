@@ -1,6 +1,11 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import {
+  estadoExpediente,
+  situacionEstudiante,
+} from "@/lib/expediente";
+import { diaCalendarioMexico, formatearFechaMexico } from "@/lib/fechas";
 
 type RegistroConsulta = {
   id: number;
@@ -61,17 +66,11 @@ function formatearFecha(
     return "—";
   }
 
-  const fechaObj = new Date(fecha);
-
-  if (isNaN(fechaObj.getTime())) {
+  if (!diaCalendarioMexico(fecha)) {
     return fecha;
   }
 
-  return fechaObj.toLocaleDateString("es-MX", {
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-  });
+  return formatearFechaMexico(fecha, "—");
 }
 
 export default function FiltrosHistorico({
@@ -91,6 +90,8 @@ export default function FiltrosHistorico({
   const [tipoProceso, setTipoProceso] = useState("");
   const [estadoPrestacion, setEstadoPrestacion] =
     useState("");
+  const [situacion, setSituacion] = useState("");
+  const [expediente, setExpediente] = useState("");
 
   // =========================================================
   // OPCIONES DE FILTROS
@@ -227,6 +228,16 @@ export default function FiltrosHistorico({
         registro.estado_prestacion ===
           estadoPrestacion;
 
+      const coincideSituacion =
+        !situacion ||
+        situacionEstudiante(registro.estado_prestacion) ===
+          situacion;
+
+      const coincideExpediente =
+        !expediente ||
+        estadoExpediente(registro.estado_prestacion) ===
+          expediente;
+
       return (
         coincideBusqueda &&
         coincideAnio &&
@@ -236,7 +247,9 @@ export default function FiltrosHistorico({
         coincideInstitucion &&
         coincideCarrera &&
         coincideTipo &&
-        coincideEstado
+        coincideEstado &&
+        coincideSituacion &&
+        coincideExpediente
       );
     });
   }, [
@@ -250,6 +263,8 @@ export default function FiltrosHistorico({
     carrera,
     tipoProceso,
     estadoPrestacion,
+    situacion,
+    expediente,
   ]);
 
   // =========================================================
@@ -266,6 +281,8 @@ export default function FiltrosHistorico({
     setCarrera("");
     setTipoProceso("");
     setEstadoPrestacion("");
+    setSituacion("");
+    setExpediente("");
   };
 
 const exportarExcel = async () => {
@@ -288,6 +305,9 @@ const exportarExcel = async () => {
       "Jefe inmediato": registro.jefe_inmediato ?? "",
       "Tipo de proceso": registro.tipo_proceso ?? "",
       "Estado de la prestación": registro.estado_prestacion ?? "",
+      "Situación del estudiante":
+        situacionEstudiante(registro.estado_prestacion) ?? "",
+      Expediente: estadoExpediente(registro.estado_prestacion) ?? "",
       "Fecha de inicio": registro.fecha_inicio
         ? formatearFecha(registro.fecha_inicio)
         : "",
@@ -489,6 +509,41 @@ const exportarExcel = async () => {
                   </option>
                 )
               )}
+            </select>
+          </div>
+
+          <div>
+            <label className="mb-1 block text-sm font-medium text-[#621132]">
+              Situación del estudiante
+            </label>
+
+            <select
+              value={situacion}
+              onChange={(e) => setSituacion(e.target.value)}
+              className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm outline-none focus:border-[#9D2449] focus:ring-2 focus:ring-[#9D2449]/20"
+            >
+              <option value="">Todas</option>
+              <option value="Pendiente de formalización">
+                Pendiente de formalización
+              </option>
+              <option value="Activo">Activo</option>
+              <option value="Inactivo">Inactivo</option>
+            </select>
+          </div>
+
+          <div>
+            <label className="mb-1 block text-sm font-medium text-[#621132]">
+              Expediente
+            </label>
+
+            <select
+              value={expediente}
+              onChange={(e) => setExpediente(e.target.value)}
+              className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm outline-none focus:border-[#9D2449] focus:ring-2 focus:ring-[#9D2449]/20"
+            >
+              <option value="">Todos</option>
+              <option value="ABIERTO">ABIERTO</option>
+              <option value="CERRADO">CERRADO</option>
             </select>
           </div>
 
@@ -850,6 +905,13 @@ const exportarExcel = async () => {
                       <td className="px-4 py-3 font-medium text-gray-700">
                         {registro.estado_prestacion ??
                           "—"}
+                        {estadoExpediente(registro.estado_prestacion) && (
+                          <p className="mt-1 text-xs text-gray-500">
+                            {situacionEstudiante(registro.estado_prestacion)}
+                            {" · "}
+                            {estadoExpediente(registro.estado_prestacion)}
+                          </p>
+                        )}
                       </td>
 
                       <td className="px-4 py-3">
@@ -878,7 +940,7 @@ const exportarExcel = async () => {
 
                       <td className="px-4 py-3">
                         {registro.horas_requeridas ??
-                          "—"}
+                          "Falta información"}
                       </td>
 
                       <td className="px-4 py-3">
