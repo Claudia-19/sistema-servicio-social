@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import LogoutButton from "@/components/LogoutButton";
 import HeaderInstitucional from "@/components/HeaderInstitucional";
+import { etiquetaHorario } from "@/lib/horario";
 
 export default async function CoordinadorPage() {
   await connection();
@@ -217,7 +218,7 @@ export default async function CoordinadorPage() {
                         </span>
 
                         <span className="rounded-full bg-gray-100 px-3 py-1 text-xs text-gris-oscuro">
-                          {necesidad.horario}
+                          {etiquetaHorario(necesidad.horario)}
                         </span>
 
                         <span

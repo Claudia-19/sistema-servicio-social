@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { redApoyoDesdeEnvio, validarRedApoyo } from "@/lib/solicitud";
+import { validarHorarioGuardado } from "@/lib/horario";
 
 const CAMPOS_SOLICITUD = [
   "nombre",
@@ -111,6 +112,14 @@ export async function POST(request: Request) {
   }
 
   fila.fecha_solicitud = null;
+
+  const horarioPropuesto =
+    typeof fila.horario_propuesto === "string" ? fila.horario_propuesto.trim() : "";
+  const errorHorario = validarHorarioGuardado(horarioPropuesto);
+  if (errorHorario) {
+    return NextResponse.json({ error: errorHorario }, { status: 400 });
+  }
+  fila.horario_propuesto = horarioPropuesto;
 
   const { error: errorInsert } = await supabase.from("solicitudes").insert(fila);
   if (errorInsert) {

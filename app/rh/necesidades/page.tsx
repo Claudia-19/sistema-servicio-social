@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import LogoutButton from "@/components/LogoutButton";
 import HeaderInstitucional from "@/components/HeaderInstitucional";
+import { etiquetaHorario } from "@/lib/horario";
 
 export default async function NecesidadesRHPage() {
   const supabase = await createClient();
@@ -243,7 +244,7 @@ export default async function NecesidadesRHPage() {
                       </p>
 
                       <p className="mt-1 font-medium text-gray-900">
-                        {necesidad.horario}
+                        {etiquetaHorario(necesidad.horario)}
                       </p>
                     </div>
 

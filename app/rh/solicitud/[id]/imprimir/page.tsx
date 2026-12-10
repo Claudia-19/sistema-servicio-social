@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import BotonImprimir from "@/components/BotonImprimir";
 import { contactosEmergencia, leerRedApoyo } from "@/lib/solicitud";
+import { etiquetaHorario } from "@/lib/horario";
 
 function claveContacto(nombre: string) {
   return nombre
@@ -538,7 +539,7 @@ export default async function ImprimirSolicitudRHPage({
               </td>
 
               <td className="border border-black px-2 py-[3px]">
-                {solicitud.horario_propuesto}
+                {etiquetaHorario(solicitud.horario_propuesto)}
               </td>
             </tr>
 

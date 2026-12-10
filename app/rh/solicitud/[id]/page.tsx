@@ -5,6 +5,7 @@ import DecisionSolicitud from "@/components/DecisionSolicitud";
 import PosiblesNecesidades from "@/components/PosiblesNecesidades";
 import ActivarAlumno from "@/app/rh/alumnos-activos/[id]/acciones/ActivarAlumno";
 import HeaderInstitucional from "@/components/HeaderInstitucional";
+import { etiquetaHorario } from "@/lib/horario";
 
 export const instant = false;
 
@@ -394,7 +395,7 @@ export default async function RevisarSolicitudPage({
                             </p>
 
                             <p className="mt-1 font-medium text-gray-900">
-                              {necesidadAsignada.horario ||
+                              {etiquetaHorario(necesidadAsignada.horario) ||
                                 "Sin especificar"}
                             </p>
                           </div>
@@ -698,7 +699,7 @@ export default async function RevisarSolicitudPage({
                 </p>
 
                 <p className="mt-1 font-medium text-gray-900">
-                  {solicitud.horario_propuesto}
+                  {etiquetaHorario(solicitud.horario_propuesto)}
                 </p>
               </div>
 

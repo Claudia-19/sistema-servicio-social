@@ -4,6 +4,7 @@ import LogoutButton from "@/components/LogoutButton";
 import HeaderInstitucional from "@/components/HeaderInstitucional";
 import DecisionAsignacion from "@/components/DecisionAsignacion";
 import CambiarNecesidadAsignacion from "@/components/CambiarNecesidadAsignacion";
+import { etiquetaHorario } from "@/lib/horario";
 
 export const instant = false;
 
@@ -321,7 +322,7 @@ export default async function PropuestasPage() {
 
                       <p>
                         <strong>Horario propuesto:</strong>{" "}
-                        {solicitud?.horario_propuesto}
+                        {etiquetaHorario(solicitud?.horario_propuesto)}
                       </p>
                     </div>
                   </div>
@@ -375,7 +376,7 @@ export default async function PropuestasPage() {
 
                       <p>
                         <strong>Horario:</strong>{" "}
-                        {necesidad?.horario}
+                        {etiquetaHorario(necesidad?.horario)}
                       </p>
 
                       <p>

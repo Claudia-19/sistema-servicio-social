@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import LogoutButton from "@/components/LogoutButton";
 import HeaderInstitucional from "@/components/HeaderInstitucional";
 import ActividadesAsignacion from "@/components/ActividadesAsignacion";
+import { etiquetaHorario } from "@/lib/horario";
 
 export const instant = false;
 
@@ -370,7 +371,7 @@ export default async function AlumnoPage() {
                   </p>
 
                   <p className="mt-1 text-sm text-gray-800">
-                    {datosAsignacion.horario ||
+                    {etiquetaHorario(datosAsignacion.horario) ||
                       "No disponible"}
                   </p>
                 </div>

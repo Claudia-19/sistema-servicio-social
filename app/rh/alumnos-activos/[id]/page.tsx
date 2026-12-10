@@ -15,6 +15,7 @@ import {
 } from "@/lib/expediente";
 import { formatearFechaMexico } from "@/lib/fechas";
 import { anchoAvance, resumenHoras, textoPorcentaje } from "@/lib/horas";
+import { etiquetaHorario } from "@/lib/horario";
 
 type PageProps = {
   params: Promise<{ id: string }>;
@@ -560,7 +561,7 @@ export default async function SeguimientoAlumnoPage({
               </p>
 
               <p className="mt-1 text-gray-800">
-                {necesidad?.horario || "No registrado"}
+                {etiquetaHorario(necesidad?.horario) || "No registrado"}
               </p>
             </div>
 

@@ -3,6 +3,15 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import HeaderInstitucional from "@/components/HeaderInstitucional";
+import {
+  HORARIO_OTRO,
+  LEYENDA_HORARIO,
+  LIMITE_HORARIO,
+  OPCIONES_HORARIO,
+  PLACEHOLDER_HORARIO,
+  horarioParaGuardar,
+  validarHorarioCapturado,
+} from "@/lib/horario";
 type Area = {
   id: number;
   nombre: string;
@@ -52,6 +61,7 @@ export default function NuevaNecesidadPage() {
     actividad_3: "",
     area_asignada: "",
     horario: "",
+    horarioDetalle: "",
     jefe_inmediato: "",
     vacantes_disponibles: "1",
   });
@@ -159,6 +169,15 @@ export default function NuevaNecesidadPage() {
     >
   ) => {
     const { name, value } = e.target;
+
+    if (name === "horario") {
+      setFormulario((prev) => ({
+        ...prev,
+        horario: value,
+        horarioDetalle: value === HORARIO_OTRO ? prev.horarioDetalle : "",
+      }));
+      return;
+    }
 
     if (name === "jefe_inmediato_id") {
       const persona = personalDireccion.find((item) => String(item.id) === value);
@@ -306,6 +325,16 @@ export default function NuevaNecesidadPage() {
         return;
       }
     }
+    const errorHorario = validarHorarioCapturado(
+      formulario.horario,
+      formulario.horarioDetalle,
+      "Especifique el horario que ofrece la vacante.",
+    );
+    if (errorHorario) {
+      setError(errorHorario);
+      setGuardando(false);
+      return;
+    }
     const { error } = await supabase
       .from("necesidades")
       .insert({
@@ -344,8 +373,10 @@ export default function NuevaNecesidadPage() {
         // Se conserva el campo anterior para compatibilidad con el resto del sistema.
         area_asignada:
           adscripciones.find((item) => String(item.id) === formulario.adscripcion_id)?.nombre ?? "",
-        horario:
-          formulario.horario.trim(),
+        horario: horarioParaGuardar(
+          formulario.horario,
+          formulario.horarioDetalle,
+        ),
         jefe_inmediato_id: jefe.id,
         jefe_inmediato: nombreJefe,
         vacantes_disponibles: Number(
@@ -629,13 +660,37 @@ export default function NuevaNecesidadPage() {
                   <option value="">
                     Selecciona un horario
                   </option>
-                  <option value="Matutino (8:30-12:30)">
-                    Matutino (8:30-12:30)
-                  </option>
-                  <option value="Vespertino (12:30-16:30)">
-                    Vespertino (12:30-16:30)
-                  </option>
+                  {OPCIONES_HORARIO.map((opcion) => (
+                    <option key={opcion.valor} value={opcion.valor}>
+                      {opcion.etiqueta}
+                    </option>
+                  ))}
+                  <option value={HORARIO_OTRO}>Otro</option>
                 </select>
+                {formulario.horario === HORARIO_OTRO && (
+                  <div className="mt-4">
+                    <label
+                      htmlFor="horarioDetalle"
+                      className="mb-2 block text-sm font-medium text-vino-oscuro"
+                    >
+                      Especifica el horario *
+                    </label>
+                    <input
+                      id="horarioDetalle"
+                      name="horarioDetalle"
+                      type="text"
+                      value={formulario.horarioDetalle}
+                      onChange={handleChange}
+                      required
+                      maxLength={LIMITE_HORARIO}
+                      placeholder={PLACEHOLDER_HORARIO}
+                      className="w-full rounded-lg border border-gray-300 px-4 py-3 text-gray-900 outline-none transition focus:border-vino-claro focus:ring-2 focus:ring-[#D4C29C]"
+                    />
+                    <p className="mt-2 text-xs text-gris-oscuro">
+                      {LEYENDA_HORARIO}
+                    </p>
+                  </div>
+                )}
               </div>
               {/* JEFE INMEDIATO */}
               <div>

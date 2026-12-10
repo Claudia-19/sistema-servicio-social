@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { useRouter } from "next/navigation";
+import { etiquetaHorario } from "@/lib/horario";
 
 type Necesidad = {
   id: number;
@@ -491,7 +492,7 @@ export default function PosiblesNecesidades({
                   </p>
 
                   <p className="mt-1 text-sm font-medium text-gray-900">
-                    {necesidad.horario}
+                    {etiquetaHorario(necesidad.horario)}
                   </p>
                 </div>
 

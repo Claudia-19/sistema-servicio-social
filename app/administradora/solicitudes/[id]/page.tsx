@@ -2,6 +2,7 @@ import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import HeaderInstitucional from "@/components/HeaderInstitucional";
+import { etiquetaHorario } from "@/lib/horario";
 
 export const instant = false;
 
@@ -297,7 +298,7 @@ export default async function SolicitudAdministradoraPage({
                     </p>
 
                     <p className="mt-1 font-medium text-gray-900">
-                      {necesidadAsignada.horario ||
+                      {etiquetaHorario(necesidadAsignada.horario) ||
                         "Sin especificar"}
                     </p>
                   </div>
@@ -506,7 +507,7 @@ export default async function SolicitudAdministradoraPage({
                 </p>
 
                 <p className="mt-1 font-medium text-gray-900">
-                  {solicitud.horario_propuesto}
+                  {etiquetaHorario(solicitud.horario_propuesto)}
                 </p>
               </div>
             </div>

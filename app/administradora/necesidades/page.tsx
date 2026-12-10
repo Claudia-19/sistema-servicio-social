@@ -3,6 +3,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import HeaderInstitucional from "@/components/HeaderInstitucional";
+import { etiquetaHorario } from "@/lib/horario";
 
 export default async function NecesidadesAdministradoraPage() {
   const supabase = await createClient();
@@ -211,7 +212,7 @@ export default async function NecesidadesAdministradoraPage() {
                       </p>
 
                       <p className="mt-1 font-medium text-gray-900">
-                        {necesidad.horario}
+                        {etiquetaHorario(necesidad.horario)}
                       </p>
                     </div>
 

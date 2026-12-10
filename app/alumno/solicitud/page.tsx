@@ -22,6 +22,16 @@ import {
   validarRedApoyo,
   type ContactoAdicional,
 } from "@/lib/solicitud";
+import {
+  HORARIO_OTRO,
+  LEYENDA_HORARIO,
+  LIMITE_HORARIO,
+  OPCIONES_HORARIO,
+  PLACEHOLDER_HORARIO,
+  horarioParaGuardar,
+  partirHorario,
+  validarHorarioCapturado,
+} from "@/lib/horario";
 
 const claseCampo =
   "h-10 w-full max-w-full rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-900 outline-none transition focus:border-vino-claro focus:ring-2 focus:ring-[#D4C29C] disabled:bg-gray-50 disabled:text-gray-600";
@@ -55,6 +65,7 @@ export default function SolicitudPage() {
     tipoProceso: "",
     fechaInicio: "",
     horario: "",
+    horarioDetalle: "",
     horasRequeridas: "",
     informacionAdicional: "",
     nombrePapa: "",
@@ -154,6 +165,7 @@ export default function SolicitudPage() {
         consultarCp.current = false;
         const red = leerRedApoyo(solicitud);
         const nombreSeparado = separarNombreRegistrado(solicitud);
+        const horarioRegistrado = partirHorario(solicitud.horario_propuesto);
         setNombreHistorico(nombreSeparado.nombreHistorico);
         setSolicitudExistente(true);
         setFormulario({
@@ -191,7 +203,8 @@ export default function SolicitudPage() {
           correo: solicitud.correo?.trim() || correoSesion,
           tipoProceso: solicitud.tipo_proceso ?? "",
           fechaInicio: solicitud.fecha_inicio ?? "",
-          horario: solicitud.horario_propuesto ?? "",
+          horario: horarioRegistrado.seleccion,
+          horarioDetalle: horarioRegistrado.detalle,
           horasRequeridas:
             solicitud.horas_requeridas?.toString() ?? "",
           informacionAdicional:
@@ -323,6 +336,14 @@ export default function SolicitudPage() {
         ...actual,
         seguroInstitucion: value,
         seguroOtro: "",
+      }));
+      return;
+    }
+    if (name === "horario") {
+      setFormulario((actual) => ({
+        ...actual,
+        horario: value,
+        horarioDetalle: value === HORARIO_OTRO ? actual.horarioDetalle : "",
       }));
       return;
     }
@@ -506,6 +527,16 @@ export default function SolicitudPage() {
       setLoading(false);
       return;
     }
+    const errorHorario = validarHorarioCapturado(
+      formulario.horario,
+      formulario.horarioDetalle,
+      "Especifique el horario que puede cubrir.",
+    );
+    if (errorHorario) {
+      setError(errorHorario);
+      setLoading(false);
+      return;
+    }
     const errorRed = validarRedApoyo(comoRed(formulario));
     if (errorRed) {
       setError(errorRed);
@@ -609,7 +640,10 @@ export default function SolicitudPage() {
         telefono_casa: formulario.telefonoCasa,
         tipo_proceso: formulario.tipoProceso,
         fecha_inicio: formulario.fechaInicio || null,
-        horario_propuesto: formulario.horario,
+        horario_propuesto: horarioParaGuardar(
+          formulario.horario,
+          formulario.horarioDetalle,
+        ),
         horas_requeridas: horas,
         informacion_adicional:
           formulario.informacionAdicional,
@@ -1303,13 +1337,39 @@ export default function SolicitudPage() {
                   <option value="">
                     Seleccione un horario
                   </option>
-                  <option value="Matutino (8:30-12:30)">
-                    Matutino (8:30-12:30)
-                  </option>
-                  <option value="Vespertino (12:30-16:30)">
-                    Vespertino (12:30-16:30)
-                  </option>
+                  {OPCIONES_HORARIO.map((opcion) => (
+                    <option key={opcion.valor} value={opcion.valor}>
+                      {opcion.etiqueta}
+                    </option>
+                  ))}
+                  <option value={HORARIO_OTRO}>Otro</option>
                 </select>
+                {formulario.horario === HORARIO_OTRO && (
+                  <div className="mt-3">
+                    <label
+                      htmlFor="horarioDetalle"
+                      className="mb-1 block text-sm font-medium leading-5 text-vino-oscuro"
+                    >
+                      Especifica el horario{" "}
+                      <span className="text-red-600">*</span>
+                    </label>
+                    <input
+                      id="horarioDetalle"
+                      name="horarioDetalle"
+                      type="text"
+                      value={formulario.horarioDetalle}
+                      onChange={handleChange}
+                      required
+                      disabled={solicitudExistente}
+                      maxLength={LIMITE_HORARIO}
+                      placeholder={PLACEHOLDER_HORARIO}
+                      className={claseCampo}
+                    />
+                    <p className="mt-1 text-xs leading-4 text-gray-500">
+                      {LEYENDA_HORARIO}
+                    </p>
+                  </div>
+                )}
               </div>
               <div className="flex min-w-0 flex-col md:col-span-1 xl:col-span-2">
                 <label

@@ -5,6 +5,7 @@ import LogoutButton from "@/components/LogoutButton";
 import HeaderInstitucional from "@/components/HeaderInstitucional";
 import { formatearFechaMexico } from "@/lib/fechas";
 import { anchoAvance, resumenHoras, textoPorcentaje } from "@/lib/horas";
+import { etiquetaHorario } from "@/lib/horario";
 
 export const instant = false;
 
@@ -413,7 +414,7 @@ export default async function ControlHorasAlumnoPage() {
               </p>
 
               <p className="mt-1 text-gray-800">
-                {necesidad?.horario || "No registrado"}
+                {etiquetaHorario(necesidad?.horario) || "No registrado"}
               </p>
             </div>
 
