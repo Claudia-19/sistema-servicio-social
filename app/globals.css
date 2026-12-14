@@ -118,42 +118,38 @@
   }
 
   main.min-h-screen.bg-gray-50 > header > div {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
     width: 100%;
     max-width: var(--shell);
+    height: auto;
     margin-inline: auto;
     align-items: center;
     column-gap: 0.75rem;
-    padding: 0.3rem 1rem;
-    min-height: 3.25rem;
+    row-gap: 0.35rem;
+    padding: 0.65rem 1rem;
+    min-height: 4.5rem;
   }
 
   main.min-h-screen.bg-gray-50 > header > div > :only-child {
-    grid-column: 2;
-    justify-self: center;
-  }
-
-  main.min-h-screen.bg-gray-50 > header > div > :first-child:not(:only-child) {
-    grid-column: 2;
-    justify-self: center;
+    margin-right: auto;
   }
 
   main.min-h-screen.bg-gray-50 > header > div > :last-child:not(:only-child) {
-    grid-column: 3;
-    justify-self: end;
+    margin-left: auto;
     min-width: 0;
   }
 
   main.min-h-screen.bg-gray-50 > header img {
     display: block;
-    height: 2.35rem;
+    height: 3.5rem;
     width: auto;
-    max-width: min(46vw, 15rem);
+    max-width: min(62vw, 14rem);
     flex-shrink: 0;
     object-fit: contain;
-    object-position: center;
-    margin-inline: auto;
+    object-position: left center;
+    margin: 0;
   }
 
   main.min-h-screen.bg-gray-50 > header .text-right {
@@ -322,7 +318,7 @@
     padding-top: 0.4rem;
     padding-bottom: 0.4rem;
     line-height: 1.35;
-    scroll-margin-top: 4.25rem;
+    scroll-margin-top: 7rem;
   }
 
   main.min-h-screen.bg-gray-50 input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):not(:disabled),
@@ -386,30 +382,18 @@
 
 @media screen and (max-width: 720px) {
   main.min-h-screen.bg-gray-50 > header > div {
-    display: flex;
     justify-content: space-between;
-    flex-wrap: wrap;
-    row-gap: 0.35rem;
-    min-height: 0;
-    padding-top: 0.4rem;
-    padding-bottom: 0.4rem;
-  }
-
-  main.min-h-screen.bg-gray-50 > header > div > :only-child,
-  main.min-h-screen.bg-gray-50 > header > div > :first-child:not(:only-child),
-  main.min-h-screen.bg-gray-50 > header > div > :last-child:not(:only-child) {
-    grid-column: auto;
-    justify-self: auto;
-  }
-
-  main.min-h-screen.bg-gray-50 > header > div:has(> :only-child),
-  main.min-h-screen.bg-gray-50 > header > div.justify-center {
-    justify-content: center;
+    row-gap: 0.4rem;
+    min-height: 4.25rem;
+    padding-top: 0.55rem;
+    padding-bottom: 0.55rem;
   }
 
   main.min-h-screen.bg-gray-50 > header img {
-    height: 2.05rem;
-    max-width: 52vw;
+    height: 3.25rem;
+    max-width: min(58vw, 12.5rem);
+    object-position: left center;
+    margin: 0;
   }
 
   main.min-h-screen.bg-gray-50 > header .text-right {
@@ -440,9 +424,22 @@
     padding-right: 1.25rem;
   }
 
+  main.min-h-screen.bg-gray-50 > header > div {
+    min-height: 5.75rem;
+    padding-top: 0.75rem;
+    padding-bottom: 0.75rem;
+  }
+
   main.min-h-screen.bg-gray-50 > header img {
-    height: 2.4rem;
-    max-width: 15rem;
+    height: 4.5rem;
+    max-width: 18rem;
+  }
+}
+
+@media screen and (min-width: 1024px) {
+  main.min-h-screen.bg-gray-50 > header img {
+    height: 5rem;
+    max-width: 20rem;
   }
 }
 
