@@ -6,6 +6,11 @@ import { redirect } from "next/navigation";
 import LogoutButton from "@/components/LogoutButton";
 import HeaderInstitucional from "@/components/HeaderInstitucional";
 import { etiquetaHorario } from "@/lib/horario";
+import {
+  nombrePerfilVacante,
+  textoCarrerasCompatibles,
+  type CarreraReferencia,
+} from "@/lib/compatibilidad-carreras";
 
 export default async function NecesidadesRHPage() {
   const supabase = await createClient();
@@ -56,6 +61,11 @@ export default async function NecesidadesRHPage() {
     .from("areas")
     .select("id, nombre")
     .order("nombre");
+
+  const { data: catalogoCarreras } = await supabase
+    .from("carreras")
+    .select("nombre, familia_id")
+    .eq("activo", true);
 
   return (
     <main className="min-h-screen bg-gray-50">
@@ -206,6 +216,18 @@ export default async function NecesidadesRHPage() {
                           ? necesidad.carrera_otra || "No especificada"
                           : necesidad.carrera}
                       </p>
+                      {textoCarrerasCompatibles(
+                        nombrePerfilVacante(necesidad),
+                        (catalogoCarreras ?? []) as CarreraReferencia[],
+                      ) && (
+                        <p className="mt-1 text-sm text-gray-600">
+                          Compatibles:{" "}
+                          {textoCarrerasCompatibles(
+                            nombrePerfilVacante(necesidad),
+                            (catalogoCarreras ?? []) as CarreraReferencia[],
+                          )}
+                        </p>
+                      )}
                     </div>
 
                     <div>

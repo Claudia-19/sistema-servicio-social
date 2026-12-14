@@ -395,6 +395,7 @@ export default async function PropuestasPage() {
                       asignacionId={asignacion.id}
                       necesidadActualId={necesidad?.id ?? null}
                       otraVacanteActual={asignacion.otra_vacante ?? null}
+                      carreraAlumno={solicitud?.carrera ?? ""}
                     />
                   </div>
 

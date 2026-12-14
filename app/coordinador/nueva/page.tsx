@@ -1,8 +1,9 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import HeaderInstitucional from "@/components/HeaderInstitucional";
+import { nombresCompatibles, type CarreraReferencia } from "@/lib/compatibilidad-carreras";
 import {
   HORARIO_OTRO,
   LEYENDA_HORARIO,
@@ -42,6 +43,7 @@ export default function NuevaNecesidadPage() {
   const supabase = createClient();
   const [area, setArea] = useState<Area | null>(null);
   const [programas, setProgramas] = useState<ProgramaDependencia[]>([]);
+  const [catalogoCarreras, setCatalogoCarreras] = useState<CarreraReferencia[]>([]);
   const [programaId, setProgramaId] = useState("");
   const [loadingArea, setLoadingArea] = useState(true);
   const [adscripciones, setAdscripciones] = useState<Adscripcion[]>([]);
@@ -132,6 +134,17 @@ export default function NuevaNecesidadPage() {
           setProgramaId(lista.length === 1 ? String(lista[0].id) : "");
         }
 
+        const { data: carrerasData, error: carrerasError } = await supabase
+          .from("carreras")
+          .select("id, nombre, familia_id")
+          .eq("activo", true);
+        if (carrerasError) {
+          console.error(carrerasError);
+          setCatalogoCarreras([]);
+        } else {
+          setCatalogoCarreras((carrerasData ?? []) as CarreraReferencia[]);
+        }
+
         setLoadingAdscripciones(true);
         const { data: adscripcionesData, error: adscripcionesError } = await supabase
           .from("adscripciones")
@@ -156,6 +169,12 @@ export default function NuevaNecesidadPage() {
   const [personalDireccion, setPersonalDireccion] = useState<Personal[]>([]);
   const [loadingResponsable, setLoadingResponsable] = useState(false);
   const consultaPersonal = useRef(0);
+  const perfilConsultado =
+    formulario.carrera === "Otra" ? formulario.carrera_otra : formulario.carrera;
+  const carrerasCompatibles = useMemo(
+    () => nombresCompatibles(perfilConsultado, catalogoCarreras),
+    [perfilConsultado, catalogoCarreras],
+  );
   const [errorResponsable, setErrorResponsable] = useState("");
 
   const nombreCompleto = (persona: Personal) =>
@@ -495,6 +514,12 @@ export default function NuevaNecesidadPage() {
                 ))}
                 <option value="Otra">Otra</option>
               </select>
+              {carrerasCompatibles.length > 0 && (
+                <p className="mt-3 text-sm text-gris-oscuro">
+                  Carreras compatibles con este perfil: {carrerasCompatibles.join(", ")}.
+                  La solicitud del estudiante conserva su carrera original.
+                </p>
+              )}
             </div>
             {formulario.carrera === "Otra" && (
               <div className="mt-5 space-y-5">

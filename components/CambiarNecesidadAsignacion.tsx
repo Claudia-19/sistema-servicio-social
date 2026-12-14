@@ -3,10 +3,16 @@
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { useRouter } from "next/navigation";
+import {
+  esCompatible,
+  nombrePerfilVacante,
+  type CarreraReferencia,
+} from "@/lib/compatibilidad-carreras";
 
 type Necesidad = {
   id: number;
   carrera: string | null;
+  carrera_otra?: string | null;
   nivel_academico: string | null;
   perfil_requerido: string | null;
   horario: string | null;
@@ -27,6 +33,7 @@ interface Props {
   asignacionId: number;
   necesidadActualId: number | null;
   otraVacanteActual: string | null;
+  carreraAlumno: string;
 }
 
 async function cambiarPropuestaSinVacante(
@@ -130,6 +137,7 @@ export default function CambiarNecesidadAsignacion({
   asignacionId,
   necesidadActualId,
   otraVacanteActual,
+  carreraAlumno,
 }: Props) {
   const supabase = createClient();
   const router = useRouter();
@@ -147,11 +155,13 @@ export default function CambiarNecesidadAsignacion({
       setCargando(true);
       setError("");
 
-      const { data, error } = await supabase
-        .from("necesidades")
-        .select(`
+      const [{ data, error }, catalogo] = await Promise.all([
+        supabase
+          .from("necesidades")
+          .select(`
           id,
           carrera,
+          carrera_otra,
           nivel_academico,
           perfil_requerido,
           horario,
@@ -162,22 +172,41 @@ export default function CambiarNecesidadAsignacion({
             nombre
           )
         `)
-        .eq("estado", "Disponible")
-        .gt("vacantes_disponibles", 0)
-        .order("id", { ascending: true });
+          .eq("estado", "Disponible")
+          .gt("vacantes_disponibles", 0)
+          .order("id", { ascending: true }),
+        supabase
+          .from("carreras")
+          .select("nombre, familia_id")
+          .eq("activo", true),
+      ]);
 
-      if (error) {
+      if (error || catalogo.error) {
         setError("No fue posible consultar las vacantes disponibles.");
         setNecesidades([]);
       } else {
-        setNecesidades((data ?? []) as Necesidad[]);
+        const referencia = (catalogo.data ?? []) as CarreraReferencia[];
+        const disponibles = ((data ?? []) as Necesidad[]).filter((necesidad) => {
+          if (necesidad.id === necesidadActualId) return true;
+          return (
+            esCompatible(
+              carreraAlumno,
+              nombrePerfilVacante({
+                carrera: necesidad.carrera ?? "",
+                carrera_otra: necesidad.carrera_otra,
+              }),
+              referencia,
+            ) === true
+          );
+        });
+        setNecesidades(disponibles);
       }
 
       setCargando(false);
     };
 
     cargarNecesidades();
-  }, []);
+  }, [carreraAlumno, necesidadActualId]);
 
   const cambiarNecesidad = async () => {
     if (!necesidadSeleccionada) {

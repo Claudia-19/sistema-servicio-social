@@ -2,10 +2,13 @@ import { NextResponse } from "next/server";
 import nodemailer from "nodemailer";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
+import {
+  htmlCorreoAutorizacion,
+  resolverClavePrograma,
+  type ProgramaRegistrado,
+} from "@/lib/correo-autorizacion";
 
 const REMITENTE = "departamento.profesionalizacion@pachuca.gob.mx";
-const UBICACION_OFICIAL =
-  "Calle Hidalgo #303, Col. Centro, C.P. 42000, Pachuca de Soto, Hidalgo.";
 
 type SolicitudCorreo = {
   id: number;
@@ -27,16 +30,17 @@ type AsignacionCorreo = {
 
 type DependenciaCorreo = {
   nombre: string | null;
-  clave: string | null;
 };
 
 type AreaCorreo = {
   nombre: string | null;
+  dependencia_id: number | null;
   dependencias: DependenciaCorreo | DependenciaCorreo[] | null;
 };
 
 type NecesidadCorreo = {
   programa: string | null;
+  clave_programa: string | null;
   area_asignada: string | null;
   areas: AreaCorreo | AreaCorreo[] | null;
 };
@@ -121,13 +125,15 @@ function nombreArea(asignacion: AsignacionCorreo, respaldo: string) {
   return texto(area?.nombre, respaldo);
 }
 
-function datosAsignacionEstudiante(asignacion: AsignacionCorreo) {
+function datosAsignacionEstudiante(
+  asignacion: AsignacionCorreo,
+  clavePrograma: string,
+) {
   const necesidad = primero(asignacion.necesidades);
   const area = primero(necesidad?.areas ?? null);
   const dependencia = primero(area?.dependencias ?? null);
   const secretaria =
     dependencia?.nombre?.trim() || area?.nombre?.trim() || "";
-  const claveSecretaria = dependencia?.clave?.trim() || "";
   const programa = necesidad?.programa?.trim() || "";
   const adscripcion =
     necesidad?.area_asignada?.trim() ||
@@ -136,10 +142,10 @@ function datosAsignacionEstudiante(asignacion: AsignacionCorreo) {
       : "");
 
   return {
-    secretaria: texto(secretaria, "No registrada"),
-    claveSecretaria: texto(claveSecretaria, "No registrada"),
-    programa: texto(programa, "No registrado"),
-    adscripcion: texto(adscripcion, "No registrada"),
+    secretaria,
+    clavePrograma,
+    programa,
+    adscripcion,
   };
 }
 
@@ -259,12 +265,13 @@ export async function POST(request: Request) {
         ),
         necesidades (
           programa,
+          clave_programa,
           area_asignada,
           areas (
             nombre,
+            dependencia_id,
             dependencias (
-              nombre,
-              clave
+              nombre
             )
           )
         )
@@ -370,73 +377,45 @@ export async function POST(request: Request) {
       );
     }
 
-    const ubicacion = datosAsignacionEstudiante(registro);
+    const necesidad = primero(registro.necesidades);
+    const area = primero(necesidad?.areas ?? null);
+    const nombrePrograma = necesidad?.programa?.trim() ?? "";
+    let programasOficiales: ProgramaRegistrado[] = [];
+
+    if (!necesidad?.clave_programa?.trim() && nombrePrograma) {
+      let consulta = supabase
+        .from("programas_servicio")
+        .select("clave, nombre, dependencia_id")
+        .eq("nombre", nombrePrograma);
+
+      if (area?.dependencia_id) {
+        consulta = consulta.eq("dependencia_id", area.dependencia_id);
+      }
+
+      const { data: programas } = await consulta;
+      programasOficiales = (programas ?? []) as ProgramaRegistrado[];
+    }
+
+    const clavePrograma = resolverClavePrograma({
+      claveRegistrada: necesidad?.clave_programa ?? null,
+      programa: nombrePrograma,
+      dependenciaId: area?.dependencia_id ?? null,
+      programas: programasOficiales,
+    });
+    const ubicacion = datosAsignacionEstudiante(registro, clavePrograma);
 
     await enviar(
       [correoEstudiante],
       "Asignación de Servicio Social / Prácticas Profesionales",
-      `
-        <h2>Asignación de Servicio Social / Prácticas Profesionales</h2>
-
-        <p>Hola <strong>${texto(solicitud.nombre, "")}</strong>:</p>
-
-        <p>
-          Te informamos que tu solicitud ha sido autorizada
-          y se te ha asignado un área para realizar tu
-          servicio social o prácticas profesionales.
-        </p>
-
-        <p>
-          <strong>Nombre completo:</strong>
-          ${texto(solicitud.nombre, "No especificado")}
-        </p>
-
-        <p>
-          <strong>Carrera:</strong>
-          ${texto(solicitud.carrera, "No especificada")}
-        </p>
-
-        <p>
-          <strong>Tipo de trámite:</strong>
-          ${texto(solicitud.tipo_proceso, "No especificado")}
-        </p>
-
-        <p>
-          <strong>Secretaría:</strong>
-          ${ubicacion.secretaria}
-        </p>
-
-        <p>
-          <strong>Clave de la Secretaría:</strong>
-          ${ubicacion.claveSecretaria}
-        </p>
-
-        <p>
-          <strong>Programa:</strong>
-          ${ubicacion.programa}
-        </p>
-
-        <p>
-          <strong>Área de adscripción:</strong>
-          ${ubicacion.adscripcion}
-        </p>
-
-        <p>
-          Acude con tu <strong>carta de presentación</strong>
-          a la siguiente ubicación para continuar con tu trámite.
-        </p>
-
-        <p>
-          <strong>Ubicación:</strong><br />
-          ${UBICACION_OFICIAL}
-        </p>
-
-        <p>
-          Atentamente,<br />
-          Recursos Humanos<br />
-          Presidencia Municipal de Pachuca de Soto, Hidalgo
-        </p>
-      `,
+      htmlCorreoAutorizacion({
+        nombre: solicitud.nombre?.trim() ?? "",
+        carrera: solicitud.carrera?.trim() ?? "",
+        tipoTramite: solicitud.tipo_proceso?.trim() ?? "",
+        secretaria: ubicacion.secretaria,
+        clavePrograma: ubicacion.clavePrograma,
+        programa: ubicacion.programa,
+        adscripcion: ubicacion.adscripcion,
+      }),
     );
 
     return NextResponse.json({ success: true });

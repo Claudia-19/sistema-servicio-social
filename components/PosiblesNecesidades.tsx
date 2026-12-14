@@ -3,6 +3,12 @@ import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { useRouter } from "next/navigation";
 import { etiquetaHorario } from "@/lib/horario";
+import {
+  esCompatible,
+  nombrePerfilVacante,
+  vacantesCompatibles,
+  type CarreraReferencia,
+} from "@/lib/compatibilidad-carreras";
 
 type Necesidad = {
   id: number;
@@ -24,10 +30,7 @@ type Necesidad = {
     | null;
 };
 
-type Carrera = {
-  nombre: string;
-  familia_id: number;
-};
+type Carrera = CarreraReferencia;
 
 type PosiblesNecesidadesProps = {
   solicitudId: number;
@@ -88,65 +91,18 @@ export default function PosiblesNecesidades({
       }
 
       const catalogo = (carreras ?? []) as Carrera[];
-
-      const normalizar = (texto: string) =>
-        texto
-          .trim()
-          .toLowerCase()
-          .normalize("NFD")
-          .replace(/[\u0300-\u036f]/g, "");
-
-      const limpiarNombreCarrera = (texto: string) =>
-        normalizar(texto)
-          .replace(/^licenciatura en\s+/, "")
-          .replace(/^licenciatura\s+/, "")
-          .replace(/^ingenieria en\s+/, "")
-          .replace(/^ingenieria\s+/, "")
-          .replace(/^ingenieria de\s+/, "")
-          .replace(/^tecnico superior universitario en\s+/, "")
-          .trim();
-
-      const carreraAlumnoCatalogo = catalogo.find(
-        (carrera) =>
-          limpiarNombreCarrera(carrera.nombre) ===
-          limpiarNombreCarrera(carreraAlumno)
-      );
-
-      const familiaAlumno =
-        carreraAlumnoCatalogo?.familia_id ?? null;
-
-      const nuevasCompatibilidades: Record<
-        number,
-        boolean | null
-      > = {};
+      const nuevasCompatibilidades: Record<number, boolean | null> = {};
 
       necesidades.forEach((necesidad) => {
-        const nombreCarreraNecesidad =
-          necesidad.carrera === "Otra"
-            ? necesidad.carrera_otra || ""
-            : necesidad.carrera;
-
-        const carreraNecesidad = catalogo.find(
-          (carrera) =>
-            limpiarNombreCarrera(carrera.nombre) ===
-            limpiarNombreCarrera(nombreCarreraNecesidad)
+        nuevasCompatibilidades[necesidad.id] = esCompatible(
+          carreraAlumno,
+          nombrePerfilVacante(necesidad),
+          catalogo,
         );
-
-        if (!familiaAlumno || !carreraNecesidad) {
-          nuevasCompatibilidades[necesidad.id] = null;
-          return;
-        }
-
-        nuevasCompatibilidades[necesidad.id] =
-          carreraNecesidad.familia_id === familiaAlumno;
       });
 
       setNecesidadesDisponibles(
-        necesidades.filter(
-          (necesidad) =>
-            necesidad.vacantes_disponibles > 0 &&
-            nuevasCompatibilidades[necesidad.id] === true
-        )
+        vacantesCompatibles(carreraAlumno, necesidades, catalogo),
       );
       setCompatibilidades(nuevasCompatibilidades);
       setCargandoCompatibilidad(false);
@@ -323,7 +279,7 @@ export default function PosiblesNecesidades({
 
         <p className="mt-2 text-sm text-yellow-800">
           {necesidades.length > 0
-            ? "No hay vacantes con cupo cuya carrera pertenezca a la misma familia que la del estudiante. Puede registrar una alternativa manual."
+            ? "No hay vacantes con cupo compatibles con la carrera del estudiante. Puede registrar una alternativa manual."
             : "Actualmente no existen vacantes disponibles para realizar una propuesta de asignación."}
         </p>
 
@@ -412,9 +368,9 @@ export default function PosiblesNecesidades({
         </p>
 
         <p className="mt-2 text-xs text-gray-500">
-          Solo se recomiendan vacantes con cupo cuya carrera pertenece
-          a la misma familia que la del estudiante. Si ninguna aplica,
-          use Otra vacante.
+          Solo se recomiendan vacantes con cupo de la misma carrera, de su
+          familia profesional o con un vínculo profesional definido. Si
+          ninguna aplica, use Otra vacante.
         </p>
       </div>
 

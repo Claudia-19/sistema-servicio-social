@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { redApoyoDesdeEnvio, validarRedApoyo } from "@/lib/solicitud";
 import { validarHorarioGuardado } from "@/lib/horario";
+import { conservarCarreraSolicitud } from "@/lib/compatibilidad-carreras";
 
 const CAMPOS_SOLICITUD = [
   "nombre",
@@ -120,6 +121,10 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: errorHorario }, { status: 400 });
   }
   fila.horario_propuesto = horarioPropuesto;
+
+  if (typeof fila.carrera === "string") {
+    fila.carrera = conservarCarreraSolicitud(fila.carrera);
+  }
 
   const { error: errorInsert } = await supabase.from("solicitudes").insert(fila);
   if (errorInsert) {

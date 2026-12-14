@@ -6,6 +6,11 @@ import { connection } from "next/server";
 import LogoutButton from "@/components/LogoutButton";
 import HeaderInstitucional from "@/components/HeaderInstitucional";
 import { etiquetaHorario } from "@/lib/horario";
+import {
+  nombrePerfilVacante,
+  textoCarrerasCompatibles,
+  type CarreraReferencia,
+} from "@/lib/compatibilidad-carreras";
 
 export default async function CoordinadorPage() {
   await connection();
@@ -56,6 +61,12 @@ export default async function CoordinadorPage() {
     `)
     .eq("coordinador_id", user.id)
     .order("created_at", { ascending: false });
+
+  const { data: catalogoCarreras } = await supabase
+    .from("carreras")
+    .select("nombre, familia_id")
+    .eq("activo", true);
+  const catalogo = (catalogoCarreras ?? []) as CarreraReferencia[];
 
   return (
     <main className="min-h-screen bg-gray-50">
@@ -197,6 +208,12 @@ export default async function CoordinadorPage() {
                         </span>{" "}
                         {necesidad.carrera}
                       </p>
+                      {textoCarrerasCompatibles(nombrePerfilVacante(necesidad), catalogo) && (
+                        <p className="mt-1 text-sm text-gris-oscuro">
+                          <span className="font-medium">Compatibles:</span>{" "}
+                          {textoCarrerasCompatibles(nombrePerfilVacante(necesidad), catalogo)}
+                        </p>
+                      )}
 
                       <p className="mt-1 text-sm text-gris-oscuro">
                         <span className="font-medium">
