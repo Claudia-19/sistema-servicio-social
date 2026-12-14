@@ -5,7 +5,7 @@ import {
   URL_INGRESO_ESTUDIANTE,
   htmlCorreoAutorizacion,
   resolverClavePrograma,
-} from "./correo-autorizacion.ts";
+} from "./correo-autorizacion";
 
 const clavePrograma = "14P15-3B026D091F046-SSA";
 const otroPrograma = "14P16-3D007F010-SSA";

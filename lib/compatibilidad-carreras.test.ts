@@ -6,7 +6,7 @@ import {
   nombresCompatibles,
   vacantesCompatibles,
   type CarreraReferencia,
-} from "./compatibilidad-carreras.ts";
+} from "./compatibilidad-carreras";
 
 const catalogo: CarreraReferencia[] = [
   { id: 1, nombre: "Ingeniería Financiera", familia_id: 2 },
